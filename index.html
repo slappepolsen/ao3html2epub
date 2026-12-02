@@ -25,6 +25,7 @@
   #log { list-style: none; padding: 0; font-size: .95em; }
   #log li { margin: .3em 0; }
   .bad { color: #7d2a35; }
+  .dl { width: .9em; height: .9em; margin-right: .25em; vertical-align: -.1em; }
 </style>
 </head>
 <body>
@@ -585,11 +586,11 @@ async function convert(files) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = name + '.epub';
-      a.textContent = name + '.epub';
+      a.innerHTML = '<svg class="dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      a.append(name + '.epub');
       const n = work.chapters.length;
       const li = say('Your EPUB is ready: ');
       li.append(a, ` (${n} chapter${n === 1 ? '' : 's'})`);
-      a.click();
     } catch (e) {
       if (e instanceof NotAStory) say(`Skipped ${f.name}: this doesn't look like an AO3 story.`);
       else say(`Couldn't convert ${f.name}: ${e.message}`, 'bad');
