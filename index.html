@@ -4,6 +4,638 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ao3html2epub</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+  body {
+    background: #fff;
+    color: #1f1b18;
+    font: 18px/1.5 "Times New Roman", Times, serif;
+    margin: 3em 5vw;
+  }
+  h1 { font: 2em ui-monospace, Menlo, Consolas, monospace; margin: 0 0 .5em; }
+  h1 span, a { color: #7d2a35; }
+  #drop {
+    border: 2px dashed #b9b1a6;
+    padding: 2em 1em;
+    text-align: center;
+    margin: 1.5em 0;
+  }
+  #drop.over { border-color: #7d2a35; background: #f5f5f5; }
+  button { font: inherit; line-height: 1.2; color: #1f1b18; background: #fff; border: 1px solid #999; border-radius: 3px; padding: .1em .6em; margin-left: .4em; cursor: pointer; }
+  button:hover { background: #f2f2f2; }
+  #log { list-style: none; padding: 0; font-size: .95em; }
+  #log li { margin: .3em 0; }
+  .bad { color: #7d2a35; }
+  .dl { width: .9em; height: .9em; margin-right: .25em; vertical-align: -.1em; }
+</style>
+</head>
+<body>
+
+<h1>ao3html<span>2</span>epub</h1>
+
+<p>Turns an AO3 fic that you downloaded as HTML into an EPUB.</p>
+
+<p>Since the great outage of October 2026, AO3 only offers downloads as HTML. This page turns those files into e-books, much like AO3's own EPUB downloads used to be.</p>
+
+<div id="drop">
+  <p>Drop your AO3 HTML files (or a whole folder) here</p>
+  <p>or <button id="pick">choose files</button></p>
+  <input id="files" type="file" accept=".html,.htm" multiple hidden>
+</div>
+
+<ul id="log"></ul>
+
+<p><b>Please do go back and leave kudos and comments on the original fic!</b> Writers love hearing from readers.</p>
+
+<p class="small">Everything happens in your browser. Your files are not uploaded anywhere. Images in stories are left out.</p>
+
+<p class="small">Made by slappepolsen. Give this repo a star on <a href="https://github.com/slappepolsen/ao3html2epub/">GitHub</a>.<br>
+Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365888">DM me</a></p>
+
+<script>
+'use strict';
+
+// ------------------------------------------------------------------------ //
+// A small tree, the same shape html2epub.py uses
+// ------------------------------------------------------------------------ //
+
+class Node {
+  constructor(tag, attrs, parent) {
+    this.tag = tag;
+    this.attrs = attrs || Object.create(null);
+    this.cls = new Set((this.attrs['class'] || '').toLowerCase().split(/\s+/).filter(Boolean));
+    this.kids = [];  // child Nodes and text strings
+    this.parent = parent || null;
+  }
+  get(key) { return this.attrs[key] || ''; }
+  has(key) { return key in this.attrs; }
+  *elements() {  // every element below this one, in document order
+    const stack = [[this, 0]];
+    while (stack.length) {
+      const top = stack[stack.length - 1];
+      const kids = top[0].kids;
+      let i = top[1];
+      while (i < kids.length && !(kids[i] instanceof Node)) i++;
+      if (i >= kids.length) { stack.pop(); continue; }
+      top[1] = i + 1;
+      yield kids[i];
+      stack.push([kids[i], 0]);
+    }
+  }
+  find(test) { for (const n of this.elements()) if (test(n)) return n; return null; }
+  *ancestors() { for (let n = this.parent; n; n = n.parent) yield n; }
+  anyAncestor(test) { for (const a of this.ancestors()) if (test(a)) return true; return false; }
+  previous() {  // the element just before this one, at the same level
+    let prev = null;
+    for (const k of this.parent.kids) {
+      if (k === this) return prev;
+      if (k instanceof Node) prev = k;
+    }
+    return null;
+  }
+}
+
+function decode(bytes) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch (e) { return new TextDecoder('windows-1252').decode(bytes); }
+}
+
+function parseHtml(raw) {
+  const doc = new DOMParser().parseFromString(raw, 'text/html');
+  const root = new Node('#root');
+  const stack = [[doc, root]];
+  while (stack.length) {
+    const [dom, node] = stack.pop();
+    for (const c of dom.childNodes) {
+      if (c.nodeType === 1) {
+        const attrs = Object.create(null);
+        for (const a of c.attributes) attrs[a.name.toLowerCase()] = a.value;
+        const kid = new Node(c.localName.toLowerCase(), attrs, node);
+        node.kids.push(kid);
+        stack.push([c.localName === 'template' && c.content ? c.content : c, kid]);
+      } else if (c.nodeType === 3) {
+        node.kids.push(c.data);
+      }
+    }
+  }
+  return root;
+}
+
+// ------------------------------------------------------------------------ //
+// Text and XHTML output
+// ------------------------------------------------------------------------ //
+
+const SKIP = new Set(['script', 'style', 'head', 'noscript', 'svg', 'iframe', 'object', 'embed', 'form', 'button',
+  'select', 'textarea', 'input', 'img', 'picture', 'video', 'audio', 'canvas', 'template']);
+
+const nospace = s => s.replace(/ /g, '').toLowerCase();
+
+function hidden(n) {
+  return SKIP.has(n.tag) || n.cls.has('landmark') || n.has('hidden') || nospace(n.get('style')).includes('display:none');
+}
+
+function text(n) {  // the visible text of a node, whitespace collapsed
+  const out = [];
+  const walk = x => {
+    for (const k of x.kids) {
+      if (typeof k === 'string') out.push(k);
+      else if (k.tag === 'br') out.push(' ');
+      else if (!hidden(k)) walk(k);
+    }
+  };
+  walk(n);
+  return out.join('').replace(/\s+/g, ' ').trim();
+}
+
+const NOT_XML = /[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
+function esc(s, quote) {
+  s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (quote) s = s.replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  return s.replace(NOT_XML, '');
+}
+
+const KEEP = new Set(['p', 'div', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li',
+  'dl', 'dt', 'dd', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption',
+  'em', 'i', 'strong', 'b', 'u', 's', 'sup', 'sub', 'small', 'code']);
+const RENAME = {cite: 'i', dfn: 'i', var: 'i', ins: 'u', strike: 's', del: 's',
+  tt: 'code', kbd: 'code', samp: 'code', center: 'div', section: 'div',
+  article: 'div', header: 'div', footer: 'div', main: 'div', aside: 'div',
+  figure: 'div', figcaption: 'div', address: 'div', details: 'div', summary: 'div'};
+const STYLES = [['i', /font-style:italic/], ['b', /font-weight:(bold|[6-9]00)/],
+  ['u', /text-decoration:underline/], ['s', /text-decoration:line-through/]];
+
+function centered(n) {
+  return n.tag === 'center' || n.get('align').toLowerCase() === 'center' || nospace(n.get('style')).includes('text-align:center');
+}
+
+function toXhtml(nodes) {  // rewrite HTML nodes as clean XHTML, keeping only simple formatting tags
+  const out = [];
+  for (const k of nodes) {
+    if (typeof k === 'string') { out.push(esc(k)); continue; }
+    if (hidden(k)) continue;
+    const tag = RENAME[k.tag] || k.tag;
+    if (tag === 'br' || tag === 'hr') { out.push('<' + tag + ' />'); continue; }
+    let inner = toXhtml(k.kids);
+    const href = k.get('href').trim();
+    if (tag === 'a' && /^https?:\/\//i.test(href)) {
+      out.push('<a href="' + esc(href, true) + '">' + inner + '</a>');
+    } else if (KEEP.has(tag)) {
+      const cls = (tag === 'p' || tag === 'div') && centered(k) ? ' class="c"' : '';
+      out.push('<' + tag + cls + '>' + inner + '</' + tag + '>');
+    } else {  // span, font, local links...: keep the contents, plus any italic/bold styling
+      const style = nospace(k.get('style'));
+      for (const [wrap, pattern] of STYLES) {
+        if (pattern.test(style)) inner = '<' + wrap + '>' + inner + '</' + wrap + '>';
+      }
+      out.push(inner);
+    }
+  }
+  return out.join('');
+}
+
+// ------------------------------------------------------------------------ //
+// Finding the story in an AO3 page
+// ------------------------------------------------------------------------ //
+
+class NotAStory extends Error {}
+
+const noNotes = () => ({summary: [], notes: [], endnotes: []});
+const byId = (root, ident) => root.find(n => n.get('id') === ident);
+
+function noteKind(n) {  // 'summary', 'notes' (before the text), 'endnotes' (after it), or null
+  for (const a of n.ancestors()) {  // saved web pages: <div class="summary">, <div class="end notes">...
+    const ident = a.get('id').toLowerCase();
+    if (a.cls.has('summary')) return 'summary';
+    if (ident.includes('endnotes') || ident === 'afterword' || (a.cls.has('end') && a.cls.has('notes'))) return 'endnotes';
+    if (a.cls.has('notes') || ident === 'notes') return 'notes';
+  }
+  const prev = n.previous();  // AO3 downloads: a label like "Chapter End Notes" just before
+  const label = prev ? text(prev).toLowerCase() : '';
+  if (/^(chapter |work )?(summary|notes|end notes):?$/.test(label)) {
+    return label.includes('summary') ? 'summary' : label.includes('end') ? 'endnotes' : 'notes';
+  }
+  return null;
+}
+
+function noteBlocks(scope, stories) {  // [kind, Node] for each summary or note block in scope
+  const found = new Set();
+  const result = [];
+  for (const n of scope.elements()) {
+    if ((n.tag !== 'div' && n.tag !== 'blockquote') || !n.cls.has('userstuff') || stories.has(n)) continue;
+    if (n.anyAncestor(a => stories.has(a) || found.has(a))) continue;
+    const kind = noteKind(n);
+    if (kind) { found.add(n); result.push([kind, n]); }
+  }
+  return result;
+}
+
+function isStory(n, box) {  // a <div class="userstuff"> holding chapter text (not a summary or note)
+  if (n.tag !== 'div' || !n.cls.has('userstuff')) return false;
+  for (const a of n.ancestors()) {
+    if (a === box) return true;
+    if (['userstuff', 'notes', 'summary', 'meta'].some(c => a.cls.has(c)) || ['preface', 'afterword'].includes(a.get('id'))) return false;
+  }
+  return true;
+}
+
+function isHeading(n) {
+  return ((n.tag === 'h2' || n.tag === 'h3') && n.cls.has('title')) || (n.tag === 'h2' && n.cls.has('heading'));
+}
+
+function chapterParts(story, stories) {  // the elements around a chapter's text that hold its title and notes
+  for (const a of story.ancestors()) {
+    if (a.get('id').startsWith('chapter-')) return [a];  // saved web page: all in one <div id="chapter-N">
+  }
+  const parts = [];  // AO3 download: a header before the text...
+  const prev = story.previous();
+  if (prev && prev.cls.has('meta')) parts.push(prev);
+  const siblings = story.parent.kids.filter(k => k instanceof Node);
+  for (const sib of siblings.slice(siblings.indexOf(story) + 1)) {  // ...and end notes after it, up to the next chapter
+    if (stories.has(sib) || ['preface', 'afterword'].includes(sib.get('id')) || sib.find(isHeading)) break;
+    parts.push(sib);
+  }
+  return parts;
+}
+
+function findChapters(root) {
+  const box = byId(root, 'chapters');
+  let stories;
+  if (box) {
+    stories = [...box.elements()].filter(n => isStory(n, box));
+    if (!stories.length) stories = [box];
+  } else {  // no #chapters: look for story blocks anywhere on the page
+    stories = [...root.elements()].filter(n => isStory(n, root));
+  }
+  const storySet = new Set(stories);
+  const chapters = [];
+  for (const story of stories) {
+    const ch = {story, title: '', notes: noNotes()};
+    for (const part of chapterParts(story, storySet)) {
+      const h = isHeading(part) ? part : part.find(isHeading);
+      if (h && !ch.title) ch.title = text(h);
+      for (const [kind, n] of noteBlocks(part, storySet)) ch.notes[kind].push(n);
+    }
+    if (text(story)) chapters.push(ch);
+  }
+  return [chapters, storySet];
+}
+
+const WARNINGS = ['Creator Chose Not To Use Archive Warnings', 'No Archive Warnings Apply', 'Graphic Depictions Of Violence',
+  'Major Character Death', 'Rape/Non-Con', 'Underage Sex'];
+const reEscape = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const unique = list => [...new Set(list)];
+
+function readTags(root) {  // the work's tags and stats as [[name, value]], e.g. ['Fandom', 'A, B']
+  const dl = root.find(n => n.tag === 'dl' && (n.cls.has('tags') || (n.cls.has('work') && n.cls.has('meta'))));
+  const pairs = [];
+  let key = null;
+  for (const n of dl ? dl.elements() : []) {
+    if (n.tag === 'dt') {
+      key = text(n).replace(/:+$/, '').trim();
+    } else if (n.tag === 'dd' && key) {
+      if (!n.find(m => m.tag === 'dl')) {  // a saved page's 'Stats' holds its own dt/dd list
+        const items = [...n.elements()].filter(li => li.tag === 'li').map(text);
+        const value = items.length ? items.join(', ') : text(n);
+        if (key.toLowerCase() === 'stats') {  // AO3 download: "Published: 2024-01-02 Words: 25 ..."
+          for (const m of value.matchAll(/([\p{L}\p{N}_]+):\s*(.*?)(?=\s+[\p{L}\p{N}_]+:|$)/gu)) pairs.push([m[1], m[2]]);
+        } else {
+          pairs.push([key, value]);
+        }
+      }
+      key = null;
+    }
+  }
+  const tags = [];
+  for (let [k, value] of pairs) {
+    value = unique(value.split(', ').filter(Boolean)).join(', ');  // drop repeats
+    const warnings = WARNINGS.filter(w => value.includes(w));
+    if (warnings.length && !value.replace(new RegExp(warnings.map(reEscape).join('|'), 'g'), '').replace(/^[ ,]+|[ ,]+$/g, '')) {
+      value = warnings.join(', ');  // also untangles "...ViolenceMajor Character Death"
+    }
+    if (value && !['kudos', 'hits', 'comments', 'bookmarks', 'source', 'original'].includes(k.toLowerCase())) tags.push([k, value]);
+  }
+  return tags;
+}
+
+const LANGS = {
+  'english': 'en', 'español': 'es', 'français': 'fr', 'deutsch': 'de', 'italiano': 'it',
+  'português brasileiro': 'pt-BR', 'português europeu': 'pt-PT', 'português': 'pt', 'русский': 'ru',
+  'polski': 'pl', 'nederlands': 'nl', 'svenska': 'sv', 'norsk': 'no', 'dansk': 'da', 'suomi': 'fi',
+  'čeština': 'cs', 'magyar': 'hu', 'română': 'ro', 'türkçe': 'tr', 'ελληνικά': 'el', 'українська': 'uk',
+  'български': 'bg', 'hrvatski': 'hr', 'српски': 'sr', 'català': 'ca', 'euskara': 'eu', 'galego': 'gl',
+  'עברית': 'he', 'العربية': 'ar', 'فارسی': 'fa', 'हिन्दी': 'hi', 'বাংলা': 'bn', 'ไทย': 'th',
+  'tiếng việt': 'vi', 'bahasa indonesia': 'id', 'bahasa malaysia': 'ms', 'filipino': 'fil',
+  '中文-普通话 國語': 'zh', '中文': 'zh', '日本語': 'ja', '한국어': 'ko', 'latina': 'la', 'esperanto': 'eo',
+  'eald englisċ': 'ang', 'middel englisch': 'enm',
+};
+
+function language(root, tagMap) {
+  const name = (tagMap.get('Language') || '').toLowerCase();
+  if (name) return LANGS[name] || 'und';
+  const page = root.find(n => n.tag === 'html');
+  const code = page ? page.get('lang').trim() : '';
+  return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code) ? code : 'en';
+}
+
+function readWork(raw) {
+  const root = parseHtml(raw);
+  const work = {title: 'Untitled', author: 'Anonymous', lang: 'en', source: '', tags: [], notes: noNotes()};
+  const [chapters, stories] = findChapters(root);
+  if (!chapters.length) throw new NotAStory('no AO3 story found');
+  work.chapters = chapters;
+
+  // Summary and notes that don't belong to a chapter belong to the whole work
+  const inChapters = new Set(chapters.flatMap(ch => Object.values(ch.notes).flat()));
+  for (const [kind, n] of noteBlocks(root, stories)) if (!inChapters.has(n)) work.notes[kind].push(n);
+
+  const preface = byId(root, 'preface') || root;
+  const h = root.find(n => n.tag === 'h2' && n.cls.has('title') && n.cls.has('heading')) ||
+    preface.find(n => n.tag === 'h1' && n.anyAncestor(a => a.cls.has('meta')));
+  let pageTitle = root.find(n => n.tag === 'title');
+  pageTitle = pageTitle ? text(pageTitle).replace(/\s*\[Archive of Our Own\]$/, '') : '';
+  work.title = (h ? text(h) : '') || pageTitle || 'Untitled';
+
+  const byline = root.find(n => n.cls.has('byline'));
+  if (byline) {
+    const names = unique([...byline.elements()].filter(a => a.tag === 'a').map(text).filter(Boolean));
+    const m = text(byline).match(/\bby\s+(.+)/i);
+    work.author = names.join(', ') || (m ? m[1] : text(byline)) || 'Anonymous';
+  }
+
+  work.tags = readTags(root);
+  work.tagMap = new Map(work.tags);
+  work.lang = language(root, work.tagMap);
+  const m = raw.match(/https?:\/\/(?:www\.)?(?:archiveofourown\.(?:org|com|net)|ao3\.org)\/works\/(\d+)/i);
+  work.source = m ? 'https://archiveofourown.org/works/' + m[1] : '';
+  return work;
+}
+
+// ------------------------------------------------------------------------ //
+// Writing the EPUB
+// ------------------------------------------------------------------------ //
+
+const CSS = `body{font-family:serif;line-height:1.5;margin:5%}
+h1{text-align:center;font-size:1.6em;margin:1.2em 0 .2em}
+h2{text-align:center;font-size:1.25em;margin:1.4em 0 .8em}
+h3,h4,h5,h6{font-size:1.05em;margin:1.2em 0 .6em}
+p{margin:0 0 .85em}
+.c{text-align:center}
+blockquote{margin:.8em 1.5em}
+pre{white-space:pre-wrap;font-size:.9em}
+.byline{text-align:center;font-style:italic;margin-bottom:1.5em}
+.meta{border:1px solid #999;padding:.6em .9em;margin:1em 0;font-size:.9em}
+.meta p{margin:.25em 0}
+.message{text-align:center;font-size:.9em;margin:1em 0}
+.notes{margin:1em 0 1.5em}
+.label{font-weight:bold;margin-bottom:.3em}
+hr{border:0;border-top:1px solid #999;margin:1.4em 20%}
+`;
+
+const ARCHIVE = '<a href="https://archiveofourown.org/">Archive of Our Own</a>';
+
+function page(title, body, lang) {
+  return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n' +
+    '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" ' +
+    `xml:lang="${lang}" lang="${lang}">\n<head><title>${esc(title)}</title>` +
+    `<link rel="stylesheet" type="text/css" href="style.css" /></head>\n<body>\n${body}\n</body>\n</html>\n`;
+}
+
+function notesHtml(label, nodes) {
+  return nodes.map(n => `<div class="notes"><p class="label">${label}</p>\n${toXhtml(n.kids)}\n</div>\n`).join('');
+}
+
+const cut = (s, n) => Array.from(s).slice(0, n).join('');
+
+async function uuid5(name) {  // same id as Python's uuid.uuid5(uuid.NAMESPACE_URL, name)
+  if (!(window.crypto && crypto.subtle)) return crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+  const ns = '6ba7b8119dad11d180b400c04fd430c8'.match(/../g).map(x => parseInt(x, 16));
+  const data = new Uint8Array([...ns, ...new TextEncoder().encode(name)]);
+  const b = new Uint8Array(await crypto.subtle.digest('SHA-1', data)).slice(0, 16);
+  b[6] = (b[6] & 0x0f) | 0x50;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+async function writeEpub(work) {
+  const link = esc(work.source, true);
+
+  // Title page: title, author, link to AO3, tags, summary, notes
+  let body = `<h1>${esc(work.title)}</h1>\n<p class="byline">by ${esc(work.author)}</p>\n`;
+  if (work.source) body += `<p class="message">Posted originally on the ${ARCHIVE} at <a href="${link}">${link}</a>.</p>\n`;
+  if (work.tags.length) body += '<div class="meta">' + work.tags.map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join('') + '</div>\n';
+  body += notesHtml('Summary', work.notes.summary) + notesHtml('Notes', work.notes.notes);
+  const files = [['style.css', CSS], ['title.xhtml', page(work.title, body, work.lang)]];
+  const toc = [['Title page', 'title.xhtml']];
+
+  // One file per chapter, with its own summary and notes
+  const multi = work.chapters.length > 1;
+  const word = multi ? 'Chapter ' : '';
+  work.chapters.forEach((ch, idx) => {
+    const i = idx + 1;
+    const label = ch.title || (multi ? 'Chapter ' + i : 'Story');
+    let body = multi ? `<h2>${esc(label)}</h2>\n` : '';
+    body += notesHtml(word + 'Summary', ch.notes.summary) + notesHtml(word + 'Notes', ch.notes.notes);
+    body += toXhtml(ch.story.kids) + '\n';
+    if (ch.notes.endnotes.length) body += '<hr />\n' + notesHtml(word + 'End Notes', ch.notes.endnotes);
+    const name = `chapter-${i}.xhtml`;
+    files.push([name, page(label, body, work.lang)]);
+    toc.push([label, name]);
+  });
+
+  // Afterword: the work's end notes, and a nudge to leave kudos and comments on AO3
+  body = notesHtml('End Notes', work.notes.endnotes);
+  if (work.source) {
+    body += `<p class="message">Please <a href="${link}">drop by the Archive</a> and leave kudos or a ` +
+      `<a href="${link}/comments/new">comment</a> to let the creator know if you enjoyed their work!</p>\n`;
+  }
+  if (body) {
+    files.push(['afterword.xhtml', page('Afterword', '<h2>Afterword</h2>\n' + body, work.lang)]);
+    toc.push(['Afterword', 'afterword.xhtml']);
+  }
+
+  // Table of contents (nav.xhtml for EPUB 3 readers, toc.ncx for older ones)
+  const uid = 'urn:uuid:' + await uuid5(work.source || work.title + work.author);
+  files.push(['nav.xhtml', page('Contents', '<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>' +
+    toc.map(([label, f]) => `<li><a href="${f}">${esc(label)}</a></li>`).join('') + '</ol></nav>', work.lang)]);
+  files.push(['toc.ncx',
+    '<?xml version="1.0" encoding="utf-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">' +
+    `<head><meta name="dtb:uid" content="${uid}"/></head><docTitle><text>${esc(work.title)}</text></docTitle><navMap>` +
+    toc.map(([label, f], i) => `<navPoint id="n${i + 1}" playOrder="${i + 1}"><navLabel><text>${esc(label)}</text></navLabel><content src="${f}"/></navPoint>`).join('') +
+    '</navMap></ncx>']);
+
+  // Package file: book metadata, file list and reading order
+  let subjects = [];
+  for (const [key, value] of work.tagMap) {
+    if (/^(fandom|categor|relationship|additional tag)/.test(key.toLowerCase())) {
+      subjects.push(...value.split(',').map(s => s.trim()).filter(Boolean));
+    }
+  }
+  let extra = unique(subjects).slice(0, 40).map(s => `<dc:subject>${esc(s)}</dc:subject>`).join('');
+  if (work.source) extra += `<dc:source>${esc(work.source)}</dc:source>`;
+  if (work.notes.summary.length) extra += `<dc:description>${esc(cut(work.notes.summary.map(text).join(' '), 1500))}</dc:description>`;
+  const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  files.push(['content.opf',
+    '<?xml version="1.0" encoding="utf-8"?>\n' +
+    '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">' +
+    `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${uid}</dc:identifier>` +
+    `<dc:title>${esc(work.title)}</dc:title><dc:creator>${esc(work.author)}</dc:creator><dc:language>${work.lang}</dc:language>${extra}` +
+    `<meta property="dcterms:modified">${modified}</meta></metadata>` +
+    '<manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>' +
+    '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>' +
+    '<item id="css" href="style.css" media-type="text/css"/>' +
+    toc.map(([, f], i) => `<item id="p${i}" href="${f}" media-type="application/xhtml+xml"/>`).join('') +
+    '</manifest><spine toc="ncx">' + toc.map((_, i) => `<itemref idref="p${i}"/>`).join('') + '</spine></package>']);
+
+  return zip([
+    ['mimetype', 'application/epub+zip', false],
+    ['META-INF/container.xml',
+      '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">' +
+      '<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>' +
+      '</rootfiles></container>', true],
+    ...files.map(([name, data]) => ['OEBPS/' + name, data, true]),
+  ]);
+}
+
+// ------------------------------------------------------------------------ //
+// A tiny ZIP writer
+// ------------------------------------------------------------------------ //
+
+const CRC_TABLE = Array.from({length: 256}, (_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+  return n >>> 0;
+});
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+async function deflate(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function zip(entries) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = [];
+  let offset = 0;
+  for (const [name, text, compress] of entries) {
+    const nameBytes = enc.encode(name);
+    const data = enc.encode(text);
+    let method = 0, stored = data;
+    if (compress && typeof CompressionStream !== 'undefined') {
+      try { stored = await deflate(data); method = 8; } catch (e) { stored = data; }
+    }
+    const crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true);
+    head.setUint16(8, method, true); head.setUint16(10, time, true); head.setUint16(12, date, true);
+    head.setUint32(14, crc, true); head.setUint32(18, stored.length, true); head.setUint32(22, data.length, true);
+    head.setUint16(26, nameBytes.length, true); head.setUint16(28, 0, true);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true);
+    cd.setUint16(10, method, true); cd.setUint16(12, time, true); cd.setUint16(14, date, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, stored.length, true); cd.setUint32(24, data.length, true);
+    cd.setUint16(28, nameBytes.length, true); cd.setUint32(42, offset, true);
+    parts.push(head, nameBytes, stored);
+    central.push(cd, nameBytes);
+    offset += 30 + nameBytes.length + stored.length;
+  }
+  const cdSize = central.reduce((s, p) => s + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], {type: 'application/epub+zip'});
+}
+
+// ------------------------------------------------------------------------ //
+// The page
+// ------------------------------------------------------------------------ //
+
+function safeFilename(s) {
+  s = s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '');
+  return cut(s, 110).replace(/^[ .]+|[ .]+$/g, '') || 'book';
+}
+
+const log = document.getElementById('log');
+
+function say(msg, cls) {
+  const li = document.createElement('li');
+  li.textContent = msg;
+  if (cls) li.className = cls;
+  log.appendChild(li);
+  return li;
+}
+
+async function convert(files) {
+  files = files.filter(f => /\.html?$/i.test(f.name) && !f.name.startsWith('.'));
+  if (!files.length) { say('No HTML files there. Download your fic from AO3 with Download > HTML.', 'bad'); return; }
+  const used = new Set();
+  for (const f of files) {
+    try {
+      const work = readWork(decode(new Uint8Array(await f.arrayBuffer())));
+      let name = safeFilename(`${work.title} - ${work.author}`);
+      for (let n = 2, base = name; used.has(name.toLowerCase()); n++) name = `${base} (${n})`;
+      used.add(name.toLowerCase());
+      const blob = await writeEpub(work);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + '.epub';
+      a.innerHTML = '<svg class="dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      a.append(name + '.epub');
+      const n = work.chapters.length;
+      const li = say('Your EPUB is ready: ');
+      li.append(a, ` (${n} chapter${n === 1 ? '' : 's'})`);
+    } catch (e) {
+      if (e instanceof NotAStory) say(`Skipped ${f.name}: this doesn't look like an AO3 story.`);
+      else say(`Couldn't convert ${f.name}: ${e.message}`, 'bad');
+    }
+  }
+}
+
+// Reading a dropped folder
+function readEntry(entry) {
+  if (entry.isFile) return new Promise(ok => entry.file(f => ok([f]), () => ok([])));
+  if (!entry.isDirectory) return Promise.resolve([]);
+  return new Promise(ok => {
+    const reader = entry.createReader(), all = [];
+    const more = () => reader.readEntries(async batch => {
+      if (batch.length) { all.push(...batch); more(); return; }
+      all.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+      ok((await Promise.all(all.filter(e => e.isFile).map(readEntry))).flat());
+    }, () => ok([]));
+    more();
+  });
+}
+
+const drop = document.getElementById('drop');
+const input = document.getElementById('files');
+document.getElementById('pick').onclick = () => input.click();
+input.onchange = () => { convert([...input.files]); input.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = async e => {
+  e.preventDefault();
+  drop.classList.remove('over');
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  const files = entries.length ? (await Promise.all(entries.map(readEntry))).flat() : [...e.dataTransfer.files];
+  convert(files);
+};
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ao3html2epub</title>
 <style>
   body {
     background: #fff;
