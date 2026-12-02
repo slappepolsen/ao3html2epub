@@ -110,7 +110,7 @@ function parseHtml(raw) {
         for (const a of c.attributes) attrs[a.name.toLowerCase()] = a.value;
         const kid = new Node(c.localName.toLowerCase(), attrs, node);
         node.kids.push(kid);
-        stack.push([c.content || c, kid]);
+        stack.push([c.localName === 'template' && c.content ? c.content : c, kid]);
       } else if (c.nodeType === 3) {
         node.kids.push(c.data);
       }
