@@ -15,13 +15,23 @@ e-books, much like AO3's own EPUB downloads used to be.
 > 
 > **Writers love hearing from readers!!!**
 
-## You need
+## Use it in your browser (easiest)
+
+1. On AO3, download the fic with **Download > HTML**.
+2. Open **https://slappepolsen.github.io/ao3html2epub/**
+3. Drop the HTML file (or a whole folder) on the page. The EPUB downloads by itself.
+
+Nothing to install. Everything happens in your own browser, so your files are not uploaded anywhere.
+
+Site not loading? Download [`index.html`](index.html) and open it. It works offline too.
+
+## Or use the Python script
+
+You need:
 
 - Python 3.9 or newer ([how?](https://wiki.python.org/python/getting-started/BeginnersGuide/Download.html))
 - An AO3 story saved with Download > HTML
 - [`html2epub.py`](html2epub.py) from this repository
-
-## Use
 
 Open the Terminal app ([how?](https://sindresorhus.com/guides/open-terminal-in-folder-mac#:~:text=In%20Finder,Supercharge%2E)) or Command Prompt ([how?](https://www.aakashg.com/how-to-open-files-in-cmd/#:~:text=Method,pathtofolder)) in the folder where you saved `html2epub.py` (probably in your downloads folder).
 
