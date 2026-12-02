@@ -14,7 +14,7 @@ You don't have to install anything, and you (and I) also don't upload your files
 - the title page has the tags, summary, author's notes and a link to the work on AO3
 - the book ends with a link back to the work, so you can find your way back to leave kudos and comments
 
-> **Please do go back and leave kudos and comments on the original fic!!! Writers love hearing from readers!!!**
+### Please do go back and leave kudos and comments on the original fic!!! Writers love hearing from readers!!!
 
 Site not loading? Download [`index.html`](index.html) and open it. It works offline too.
 
