@@ -5,6 +5,10 @@
 
 **ao3html2epub** converts an AO3 fic that you downloaded as HTML into an EPUB.
 
+### 👉 [Use it in your browser: slappepolsen.github.io/ao3html2epub](https://slappepolsen.github.io/ao3html2epub/)
+
+Nothing to install. Drop your AO3 HTML file on the page and download the EPUB.
+
 Since the great outage of October 2026, AO3 only offers downloads as HTML. This script turns those files into
 e-books, much like AO3's own EPUB downloads used to be.
 
