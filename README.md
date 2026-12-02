@@ -7,10 +7,9 @@
 
 ### 👉 [Click here to use it in your browser](https://slappepolsen.github.io/ao3html2epub/)
 
-Nothing to install. Drop your AO3 HTML file on the page and download the EPUB.
+You don't have to install anything. Drop your AO3 HTML file on the page and download the EPUB, it does so almost instantly.
 
-Since the great outage of October 2026, AO3 only offers downloads as HTML. ao3html2epub turns those files into
-e-books, much like AO3's own EPUB downloads used to be.
+Since the great outage of October 2026, AO3 only offers downloads as HTML, and then ao3html2epub turns those files into e-books, much like AO3's own EPUB downloads used to be (at least, I tried!).
 
 - the title page has the tags, summary, author's notes and a link to the work on AO3
 - the book ends with a link back to the work, so you can find your way back to leave kudos and comments
