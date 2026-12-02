@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="IMG_5843.jpeg" alt="ao3html2epub logo" width="480">
+  <img src="banner.png" alt="ao3html2epub logo" width="480">
 </p>
 
 
