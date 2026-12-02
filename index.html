@@ -588,7 +588,7 @@ async function convert(files) {
       a.textContent = name + '.epub';
       const n = work.chapters.length;
       const li = say('Your EPUB is ready: ');
-      li.append(a, ` (${n} chapter${n === 1 ? '' : 's'}). It's in your downloads. Click the name to download it again.`);
+      li.append(a, ` (${n} chapter${n === 1 ? '' : 's'})`);
       a.click();
     } catch (e) {
       if (e instanceof NotAStory) say(`Skipped ${f.name}: this doesn't look like an AO3 story.`);
