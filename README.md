@@ -19,7 +19,7 @@ e-books, much like AO3's own EPUB downloads used to be.
 > 
 > **Writers love hearing from readers!!!**
 
-## Use it in your browser (easiest)
+## How
 
 1. On AO3, download the fic with Download > HTML.
 2. Open https://slappepolsen.github.io/ao3html2epub/
