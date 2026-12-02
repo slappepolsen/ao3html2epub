@@ -20,7 +20,6 @@ Site not loading? Download [`index.html`](index.html) and open it. It works offl
 
 Recent Kindles can read EPUBs sent with [Send to Kindle](https://www.amazon.com/sendtokindle), but you probably already knew that.
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+---
+[MIT LICENSE](LICENSE)
 
