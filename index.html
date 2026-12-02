@@ -283,6 +283,8 @@ function findChapters(root) {
 
 const WARNINGS = ['Creator Chose Not To Use Archive Warnings', 'No Archive Warnings Apply', 'Graphic Depictions Of Violence',
   'Major Character Death', 'Rape/Non-Con', 'Underage Sex'];
+const TAG_GROUPS = [/^ratings?$/i, /^(archive )?warnings?$/i, /^categor(y|ies)$/i, /^fandoms?$/i,
+  /^relationships?$/i, /^characters?$/i, /^(additional|freeform) tags?$/i];  // in AO3's order
 const reEscape = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 const unique = list => [...new Set(list)];
 
@@ -466,13 +468,16 @@ async function writeEpub(work) {
     '</navMap></ncx>']);
 
   // Package file: book metadata, file list and reading order
-  let subjects = [];
-  for (const [key, value] of work.tagMap) {
-    if (/^(fandom|categor|relationship|additional tag)/.test(key.toLowerCase())) {
-      subjects.push(...value.split(',').map(s => s.trim()).filter(Boolean));
+  // Every tag becomes a subject, so reader apps can search and filter by them.
+  // Like AO3's own EPUBs: "Fanworks" first, then rating, warnings, categories,
+  // fandoms, relationships, characters and additional tags.
+  const subjects = ['Fanworks'];
+  for (const group of TAG_GROUPS) {
+    for (const [key, value] of work.tags) {
+      if (group.test(key)) subjects.push(...value.split(', ').map(s => s.trim()).filter(Boolean));
     }
   }
-  let extra = unique(subjects).slice(0, 40).map(s => `<dc:subject>${esc(s)}</dc:subject>`).join('');
+  let extra = unique(subjects).map(s => `<dc:subject>${esc(s)}</dc:subject>`).join('');
   if (work.source) extra += `<dc:source>${esc(work.source)}</dc:source>`;
   if (work.notes.summary.length) extra += `<dc:description>${esc(cut(work.notes.summary.map(text).join(' '), 1500))}</dc:description>`;
   const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
