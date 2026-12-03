@@ -27,6 +27,7 @@
   #log li { margin: .3em 0; }
   .bad { color: #7d2a35; }
   h2 { font-size: 1.1em; margin: 2em 0 .5em; }
+  h2 button { font-size: .91em; font-weight: normal; }
   .dl { width: .9em; height: .9em; margin-right: .25em; vertical-align: -.1em; }
 </style>
 </head>
@@ -53,8 +54,9 @@
 <p class="small">Made by slappepolsen. Give this repo a star on <a href="https://github.com/slappepolsen/ao3html2epub/">GitHub</a>.<br>
 Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365888">DM me</a></p>
 
-<h2>What's new</h2>
+<h2>What's new <button id="news-toggle" aria-expanded="false" aria-controls="news">expand</button></h2>
 
+<div id="news" hidden>
 <p><b>December 3, 2026:</b> Paragraphs in the EPUB are now spaced just like in AO3's own EPUBs: tighter lines, with a clear gap between paragraphs (thanks for the <a href="https://github.com/slappepolsen/ao3html2epub/issues/1">suggestion</a>!).</p>
 
 <p><b>December 2, 2026:</b> AO3 tags are now saved in the EPUB as genres, so reader apps like ReadEra can search and sort your fics by them (inspired by <a href="https://x.com/vlkrae/status/2127942596874154331">these tweets</a>). The page also got its own little icon, and the old Python script is gone since this page does everything it did.</p>
@@ -66,6 +68,7 @@ Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365
 <p><b>November 20, 2026:</b> Clearer instructions, with a few small wording fixes.</p>
 
 <p><b>November 19, 2026:</b> ao3html2epub started out as a small Python script that you ran in the Terminal, with step by step instructions and help links for opening the Terminal.</p>
+</div>
 
 <script>
 'use strict';
@@ -635,6 +638,13 @@ function readEntry(entry) {
 }
 
 const drop = document.getElementById('drop');
+const newsToggle = document.getElementById('news-toggle');
+newsToggle.onclick = () => {
+  const news = document.getElementById('news');
+  news.hidden = !news.hidden;
+  newsToggle.textContent = news.hidden ? 'expand' : 'collapse';
+  newsToggle.setAttribute('aria-expanded', String(!news.hidden));
+};
 const input = document.getElementById('files');
 document.getElementById('pick').onclick = () => input.click();
 input.onchange = () => { convert([...input.files]); input.value = ''; };
