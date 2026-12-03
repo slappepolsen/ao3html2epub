@@ -261,7 +261,10 @@ function toXhtml(nodes) {  // rewrite HTML nodes as clean XHTML, keeping only si
     if (tag === 'a' && /^https?:\/\//i.test(href)) {
       out.push('<a href="' + esc(href, true) + '">' + inner + '</a>');
     } else if (KEEP.has(tag)) {
-      const cls = (tag === 'p' || tag === 'div') && centered(k) ? ' class="c"' : '';
+      // Paragraphs get a class, like in AO3's own EPUBs: some reader apps (ReadEra) skip
+      // spacing set for plain <p> tags but keep spacing set through a class.
+      const names = [tag === 'p' ? 'p' : '', (tag === 'p' || tag === 'div') && centered(k) ? 'c' : ''].filter(Boolean);
+      const cls = names.length ? ` class="${names.join(' ')}"` : '';
       out.push('<' + tag + cls + '>' + inner + '</' + tag + '>');
     } else {  // span, font, local links...: keep the contents, plus any italic/bold styling
       const style = nospace(k.get('style'));
@@ -461,7 +464,7 @@ const CSS = `body{font-family:serif;margin:0 5pt}
 h1{text-align:center;font-size:1.6em;margin:1.2em 0 .2em}
 h2{text-align:center;font-size:1.25em;margin:1.4em 0 .8em}
 h3,h4,h5,h6{font-size:1.05em;margin:1.2em 0 .6em}
-p{margin:1em 0}
+p,.p{margin:1em 0}
 .c{text-align:center}
 blockquote{margin:.8em 1.5em}
 pre{white-space:pre-wrap;font-size:.9em}
