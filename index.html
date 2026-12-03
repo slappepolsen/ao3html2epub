@@ -55,6 +55,8 @@ Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365
 
 <h2>What's new</h2>
 
+<p><b>December 3, 2026:</b> Paragraphs in the EPUB are now spaced just like in AO3's own EPUBs: tighter lines, with a clear gap between paragraphs (thanks for the <a href="https://github.com/slappepolsen/ao3html2epub/issues/1">suggestion</a>!).</p>
+
 <p><b>December 2, 2026:</b> AO3 tags are now saved in the EPUB as genres, so reader apps like ReadEra can search and sort your fics by them (inspired by <a href="https://x.com/vlkrae/status/2127942596874154331">these tweets</a>). The page also got its own little icon, and the old Python script is gone since this page does everything it did.</p>
 
 <p><b>December 1, 2026:</b> This web page launched, so you don't need the Terminal anymore! Drop in a fic you downloaded from AO3 as HTML and get an EPUB back.</p>
@@ -390,11 +392,11 @@ function readWork(raw) {
 // Writing the EPUB
 // ------------------------------------------------------------------------ //
 
-const CSS = `body{font-family:serif;line-height:1.5;margin:5%}
+const CSS = `body{font-family:serif;margin:0 5pt}
 h1{text-align:center;font-size:1.6em;margin:1.2em 0 .2em}
 h2{text-align:center;font-size:1.25em;margin:1.4em 0 .8em}
 h3,h4,h5,h6{font-size:1.05em;margin:1.2em 0 .6em}
-p{margin:0 0 .85em}
+p{margin:1em 0}
 .c{text-align:center}
 blockquote{margin:.8em 1.5em}
 pre{white-space:pre-wrap;font-size:.9em}
@@ -404,7 +406,7 @@ pre{white-space:pre-wrap;font-size:.9em}
 .message{text-align:center;font-size:.9em;margin:1em 0}
 .notes{margin:1em 0 1.5em}
 .label{font-weight:bold;margin-bottom:.3em}
-hr{border:0;border-top:1px solid #999;margin:1.4em 20%}
+hr{color:gray;height:2px;margin:.5em auto;border:1px inset currentColor}
 `;
 
 const ARCHIVE = '<a href="https://archiveofourown.org/">Archive of Our Own</a>';
