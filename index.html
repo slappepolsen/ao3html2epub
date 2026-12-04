@@ -119,6 +119,8 @@ Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365
 <h2>What's new <button id="news-toggle" aria-expanded="false" aria-controls="news">expand</button></h2>
 
 <div id="news" hidden>
+<p><b>December 4, 2026:</b> Summaries and chapter notes in the EPUB are now in italics and indented a bit, like in AO3's own EPUBs, so they're easy to tell apart from the story (thanks for the suggestion!).</p>
+
 <p><b>December 3, 2026:</b> Paragraphs in the EPUB are now spaced just like in AO3's own EPUBs with tighter lines, with a clear gap between paragraphs (thanks for the <a href="https://github.com/slappepolsen/ao3html2epub/issues/1">suggestion</a>!). DARK MODEEEEEEEE.</p>
 
 <p><b>December 2, 2026:</b> AO3 tags are now saved in the EPUB as genres, so reader apps like ReadEra can search and sort your fics by them (inspired by <a href="https://x.com/vlkrae/status/2127942596874154331">these tweets</a>). The page also got its own little icon, and the old Python script is gone since this page does everything it did.</p>
@@ -474,6 +476,7 @@ pre{white-space:pre-wrap;font-size:.9em}
 .message{text-align:center;font-size:.9em;margin:1em 0}
 .notes{margin:1em 0 1.5em}
 .label{font-weight:bold;margin-bottom:.3em}
+.notes-text{font-style:italic;margin:0 1.5em}
 hr{color:gray;height:2px;margin:.5em auto;border:1px inset currentColor}
 `;
 
@@ -487,7 +490,7 @@ function page(title, body, lang) {
 }
 
 function notesHtml(label, nodes) {
-  return nodes.map(n => `<div class="notes"><p class="label">${label}</p>\n${toXhtml(n.kids)}\n</div>\n`).join('');
+  return nodes.map(n => `<div class="notes"><p class="label">${label}</p>\n<div class="notes-text">${toXhtml(n.kids)}</div>\n</div>\n`).join('');
 }
 
 const cut = (s, n) => Array.from(s).slice(0, n).join('');
