@@ -119,6 +119,8 @@ Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365
 <h2>What's new <button id="news-toggle" aria-expanded="false" aria-controls="news">expand</button></h2>
 
 <div id="news" hidden>
+<p><b>December 5, 2026:</b> On iPhone, your EPUB now saves with the fic's name instead of a random code.</p>
+
 <p><b>December 4, 2026:</b> Summaries and chapter notes in the EPUB are now in italics and indented a bit, like in AO3's own EPUBs, so they're easy to tell apart from the story (thanks for the <a href="https://x.com/domarkle/status/2128723985970201002?a=GaS9TcObyZ182slt3Sc&s=46">suggestion</a>!).</p>
 
 <p><b>December 3, 2026:</b> Paragraphs in the EPUB are now spaced just like in AO3's own EPUBs with tighter lines, with a clear gap between paragraphs (thanks for the <a href="https://github.com/slappepolsen/ao3html2epub/issues/1">suggestion</a>!). DARK MODEEEEEEEE.</p>
@@ -664,6 +666,8 @@ function say(msg, cls) {
   return li;
 }
 
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 async function convert(files) {
   files = files.filter(f => /\.html?$/i.test(f.name) && !f.name.startsWith('.'));
   if (!files.length) { say('No HTML files there. Download your fic from AO3 with Download > HTML.', 'bad'); return; }
@@ -675,9 +679,18 @@ async function convert(files) {
       for (let n = 2, base = name; used.has(name.toLowerCase()); n++) name = `${base} (${n})`;
       used.add(name.toLowerCase());
       const blob = await writeEpub(work);
+      const file = new File([blob], name + '.epub', {type: 'application/epub+zip'});
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name + '.epub';
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      // iPhone and iPad browsers ignore the download name for files made on the page and save
+      // them as a random code instead, so there the link opens the share sheet with the file.
+      if (IOS && navigator.canShare && navigator.canShare({files: [file]})) {
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          navigator.share({files: [file]}).catch(() => {});
+        });
+      }
       a.innerHTML = '<svg class="dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       a.append(name + '.epub');
       const n = work.chapters.length;
