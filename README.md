@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="banner-dark.png">
-    <img src="banner-light.png" alt="ao3html2epub logo" width="480">
-  </picture>
+  <img src="banner-light.png#gh-light-mode-only" alt="ao3html2epub logo" width="480">
+  <img src="banner-dark.png#gh-dark-mode-only" alt="ao3html2epub logo" width="480">
 </p>
 
 
