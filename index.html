@@ -50,7 +50,6 @@
   h2 button { font-size: .91em; font-weight: normal; }
   .dl { width: .9em; height: .9em; margin-right: .25em; vertical-align: -.1em; }
 
-  /* dark mode switch: checkbox + label, slides like a light switch */
   .theme-switch {
     position: absolute; top: 0; right: 0;
     display: inline-flex; align-items: center; gap: .4em;
@@ -77,7 +76,7 @@
   }
 </style>
 <script>
-  // pick the theme before the page paints: saved choice first, else the system setting
+
   (function () {
     var saved = null;
     try { saved = localStorage.getItem("theme"); } catch (e) {}
@@ -99,7 +98,7 @@
 
 <p>Turns an AO3 fic that you downloaded as HTML into an EPUB.</p>
 
-<p>Since the great outage of October 2026, AO3 only offers downloads as HTML. This page turns those files into e-books, much like AO3's own EPUB downloads used to be.</p>
+<p>Since the great outage of October 2026, AO3 only offers downloads as HTML. This page turns those files into e-books, much like AO3's own EPUB downloads used to be. This page will only stay up for as long as AO3 can't offer its other download formats again.</p>
 
 <div id="drop">
   <p>Drop your AO3 HTML files (or a whole folder) here</p>
@@ -140,7 +139,7 @@ Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365
 'use strict';
 
 // ------------------------------------------------------------------------ //
-// A small tree, the same shape html2epub.py uses
+// a small tree
 // ------------------------------------------------------------------------ //
 
 class Node {
@@ -148,12 +147,12 @@ class Node {
     this.tag = tag;
     this.attrs = attrs || Object.create(null);
     this.cls = new Set((this.attrs['class'] || '').toLowerCase().split(/\s+/).filter(Boolean));
-    this.kids = [];  // child Nodes and text strings
+    this.kids = [];  
     this.parent = parent || null;
   }
   get(key) { return this.attrs[key] || ''; }
   has(key) { return key in this.attrs; }
-  *elements() {  // every element below this one, in document order
+  *elements() {  
     const stack = [[this, 0]];
     while (stack.length) {
       const top = stack[stack.length - 1];
@@ -169,7 +168,7 @@ class Node {
   find(test) { for (const n of this.elements()) if (test(n)) return n; return null; }
   *ancestors() { for (let n = this.parent; n; n = n.parent) yield n; }
   anyAncestor(test) { for (const a of this.ancestors()) if (test(a)) return true; return false; }
-  previous() {  // the element just before this one, at the same level
+  previous() { 
     let prev = null;
     for (const k of this.parent.kids) {
       if (k === this) return prev;
@@ -206,7 +205,7 @@ function parseHtml(raw) {
 }
 
 // ------------------------------------------------------------------------ //
-// Text and XHTML output
+// text and XHTML output
 // ------------------------------------------------------------------------ //
 
 const SKIP = new Set(['script', 'style', 'head', 'noscript', 'svg', 'iframe', 'object', 'embed', 'form', 'button',
@@ -218,7 +217,7 @@ function hidden(n) {
   return SKIP.has(n.tag) || n.cls.has('landmark') || n.has('hidden') || nospace(n.get('style')).includes('display:none');
 }
 
-function text(n) {  // the visible text of a node, whitespace collapsed
+function text(n) { 
   const out = [];
   const walk = x => {
     for (const k of x.kids) {
@@ -265,8 +264,7 @@ function toXhtml(nodes) {  // rewrite HTML nodes as clean XHTML, keeping only si
     if (tag === 'a' && /^https?:\/\//i.test(href)) {
       out.push('<a href="' + esc(href, true) + '">' + inner + '</a>');
     } else if (KEEP.has(tag)) {
-      // Paragraphs get a class, like in AO3's own EPUBs: some reader apps (ReadEra) skip
-      // spacing set for plain <p> tags but keep spacing set through a class.
+      // readera fix here
       const names = [tag === 'p' ? 'p' : '', (tag === 'p' || tag === 'div') && centered(k) ? 'c' : ''].filter(Boolean);
       const cls = names.length ? ` class="${names.join(' ')}"` : '';
       out.push('<' + tag + cls + '>' + inner + '</' + tag + '>');
@@ -282,7 +280,7 @@ function toXhtml(nodes) {  // rewrite HTML nodes as clean XHTML, keeping only si
 }
 
 // ------------------------------------------------------------------------ //
-// Finding the story in an AO3 page
+// finding the story in an AO3 page
 // ------------------------------------------------------------------------ //
 
 class NotAStory extends Error {}
@@ -290,14 +288,14 @@ class NotAStory extends Error {}
 const noNotes = () => ({summary: [], notes: [], endnotes: []});
 const byId = (root, ident) => root.find(n => n.get('id') === ident);
 
-function noteKind(n) {  // 'summary', 'notes' (before the text), 'endnotes' (after it), or null
-  for (const a of n.ancestors()) {  // saved web pages: <div class="summary">, <div class="end notes">...
+function noteKind(n) { 
+  for (const a of n.ancestors()) { 
     const ident = a.get('id').toLowerCase();
     if (a.cls.has('summary')) return 'summary';
     if (ident.includes('endnotes') || ident === 'afterword' || (a.cls.has('end') && a.cls.has('notes'))) return 'endnotes';
     if (a.cls.has('notes') || ident === 'notes') return 'notes';
   }
-  const prev = n.previous();  // AO3 downloads: a label like "Chapter End Notes" just before
+  const prev = n.previous(); 
   const label = prev ? text(prev).toLowerCase() : '';
   if (/^(chapter |work )?(summary|notes|end notes):?$/.test(label)) {
     return label.includes('summary') ? 'summary' : label.includes('end') ? 'endnotes' : 'notes';
@@ -305,7 +303,7 @@ function noteKind(n) {  // 'summary', 'notes' (before the text), 'endnotes' (aft
   return null;
 }
 
-function noteBlocks(scope, stories) {  // [kind, Node] for each summary or note block in scope
+function noteBlocks(scope, stories) {  
   const found = new Set();
   const result = [];
   for (const n of scope.elements()) {
@@ -317,7 +315,7 @@ function noteBlocks(scope, stories) {  // [kind, Node] for each summary or note 
   return result;
 }
 
-function isStory(n, box) {  // a <div class="userstuff"> holding chapter text (not a summary or note)
+function isStory(n, box) {  
   if (n.tag !== 'div' || !n.cls.has('userstuff')) return false;
   for (const a of n.ancestors()) {
     if (a === box) return true;
@@ -330,15 +328,15 @@ function isHeading(n) {
   return ((n.tag === 'h2' || n.tag === 'h3') && n.cls.has('title')) || (n.tag === 'h2' && n.cls.has('heading'));
 }
 
-function chapterParts(story, stories) {  // the elements around a chapter's text that hold its title and notes
+function chapterParts(story, stories) {  
   for (const a of story.ancestors()) {
-    if (a.get('id').startsWith('chapter-')) return [a];  // saved web page: all in one <div id="chapter-N">
+    if (a.get('id').startsWith('chapter-')) return [a]; 
   }
-  const parts = [];  // AO3 download: a header before the text...
+  const parts = [];  
   const prev = story.previous();
   if (prev && prev.cls.has('meta')) parts.push(prev);
   const siblings = story.parent.kids.filter(k => k instanceof Node);
-  for (const sib of siblings.slice(siblings.indexOf(story) + 1)) {  // ...and end notes after it, up to the next chapter
+  for (const sib of siblings.slice(siblings.indexOf(story) + 1)) { 
     if (stories.has(sib) || ['preface', 'afterword'].includes(sib.get('id')) || sib.find(isHeading)) break;
     parts.push(sib);
   }
@@ -351,7 +349,7 @@ function findChapters(root) {
   if (box) {
     stories = [...box.elements()].filter(n => isStory(n, box));
     if (!stories.length) stories = [box];
-  } else {  // no #chapters: look for story blocks anywhere on the page
+  } else { 
     stories = [...root.elements()].filter(n => isStory(n, root));
   }
   const storySet = new Set(stories);
@@ -371,11 +369,11 @@ function findChapters(root) {
 const WARNINGS = ['Creator Chose Not To Use Archive Warnings', 'No Archive Warnings Apply', 'Graphic Depictions Of Violence',
   'Major Character Death', 'Rape/Non-Con', 'Underage Sex'];
 const TAG_GROUPS = [/^ratings?$/i, /^(archive )?warnings?$/i, /^categor(y|ies)$/i, /^fandoms?$/i,
-  /^relationships?$/i, /^characters?$/i, /^(additional|freeform) tags?$/i];  // in AO3's order
+  /^relationships?$/i, /^characters?$/i, /^(additional|freeform) tags?$/i]; 
 const reEscape = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 const unique = list => [...new Set(list)];
 
-function readTags(root) {  // the work's tags and stats as [[name, value]], e.g. ['Fandom', 'A, B']
+function readTags(root) {  
   const dl = root.find(n => n.tag === 'dl' && (n.cls.has('tags') || (n.cls.has('work') && n.cls.has('meta'))));
   const pairs = [];
   let key = null;
@@ -383,10 +381,10 @@ function readTags(root) {  // the work's tags and stats as [[name, value]], e.g.
     if (n.tag === 'dt') {
       key = text(n).replace(/:+$/, '').trim();
     } else if (n.tag === 'dd' && key) {
-      if (!n.find(m => m.tag === 'dl')) {  // a saved page's 'Stats' holds its own dt/dd list
+      if (!n.find(m => m.tag === 'dl')) {  
         const items = [...n.elements()].filter(li => li.tag === 'li').map(text);
         const value = items.length ? items.join(', ') : text(n);
-        if (key.toLowerCase() === 'stats') {  // AO3 download: "Published: 2024-01-02 Words: 25 ..."
+        if (key.toLowerCase() === 'stats') { 
           for (const m of value.matchAll(/([\p{L}\p{N}_]+):\s*(.*?)(?=\s+[\p{L}\p{N}_]+:|$)/gu)) pairs.push([m[1], m[2]]);
         } else {
           pairs.push([key, value]);
@@ -397,10 +395,10 @@ function readTags(root) {  // the work's tags and stats as [[name, value]], e.g.
   }
   const tags = [];
   for (let [k, value] of pairs) {
-    value = unique(value.split(', ').filter(Boolean)).join(', ');  // drop repeats
+    value = unique(value.split(', ').filter(Boolean)).join(', '); 
     const warnings = WARNINGS.filter(w => value.includes(w));
     if (warnings.length && !value.replace(new RegExp(warnings.map(reEscape).join('|'), 'g'), '').replace(/^[ ,]+|[ ,]+$/g, '')) {
-      value = warnings.join(', ');  // also untangles "...ViolenceMajor Character Death"
+      value = warnings.join(', '); 
     }
     if (value && !['kudos', 'hits', 'comments', 'bookmarks', 'source', 'original'].includes(k.toLowerCase())) tags.push([k, value]);
   }
@@ -434,7 +432,6 @@ function readWork(raw) {
   if (!chapters.length) throw new NotAStory('no AO3 story found');
   work.chapters = chapters;
 
-  // Summary and notes that don't belong to a chapter belong to the whole work
   const inChapters = new Set(chapters.flatMap(ch => Object.values(ch.notes).flat()));
   for (const [kind, n] of noteBlocks(root, stories)) if (!inChapters.has(n)) work.notes[kind].push(n);
 
@@ -461,7 +458,7 @@ function readWork(raw) {
 }
 
 // ------------------------------------------------------------------------ //
-// Writing the EPUB
+// writing the EPUB
 // ------------------------------------------------------------------------ //
 
 const CSS = `body{font-family:serif;margin:0 5pt}
@@ -497,7 +494,7 @@ function notesHtml(label, nodes) {
 
 const cut = (s, n) => Array.from(s).slice(0, n).join('');
 
-async function uuid5(name) {  // same id as Python's uuid.uuid5(uuid.NAMESPACE_URL, name)
+async function uuid5(name) {
   if (!(window.crypto && crypto.subtle)) return crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
   const ns = '6ba7b8119dad11d180b400c04fd430c8'.match(/../g).map(x => parseInt(x, 16));
   const data = new Uint8Array([...ns, ...new TextEncoder().encode(name)]);
@@ -511,7 +508,7 @@ async function uuid5(name) {  // same id as Python's uuid.uuid5(uuid.NAMESPACE_U
 async function writeEpub(work) {
   const link = esc(work.source, true);
 
-  // Title page: title, author, link to AO3, tags, summary, notes
+  // title page
   let body = `<h1>${esc(work.title)}</h1>\n<p class="byline">by ${esc(work.author)}</p>\n`;
   if (work.source) body += `<p class="message">Posted originally on the ${ARCHIVE} at <a href="${link}">${link}</a>.</p>\n`;
   if (work.tags.length) body += '<div class="meta">' + work.tags.map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join('') + '</div>\n';
@@ -519,7 +516,7 @@ async function writeEpub(work) {
   const files = [['style.css', CSS], ['title.xhtml', page(work.title, body, work.lang)]];
   const toc = [['Title page', 'title.xhtml']];
 
-  // One file per chapter, with its own summary and notes
+  // chapterization
   const multi = work.chapters.length > 1;
   const word = multi ? 'Chapter ' : '';
   work.chapters.forEach((ch, idx) => {
@@ -534,7 +531,7 @@ async function writeEpub(work) {
     toc.push([label, name]);
   });
 
-  // Afterword: the work's end notes, and a nudge to leave kudos and comments on AO3
+  // afterword
   body = notesHtml('End Notes', work.notes.endnotes);
   if (work.source) {
     body += `<p class="message">Please <a href="${link}">drop by the Archive</a> and leave kudos or a ` +
@@ -545,7 +542,7 @@ async function writeEpub(work) {
     toc.push(['Afterword', 'afterword.xhtml']);
   }
 
-  // Table of contents (nav.xhtml for EPUB 3 readers, toc.ncx for older ones)
+  // toc
   const uid = 'urn:uuid:' + await uuid5(work.source || work.title + work.author);
   files.push(['nav.xhtml', page('Contents', '<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>' +
     toc.map(([label, f]) => `<li><a href="${f}">${esc(label)}</a></li>`).join('') + '</ol></nav>', work.lang)]);
@@ -555,10 +552,7 @@ async function writeEpub(work) {
     toc.map(([label, f], i) => `<navPoint id="n${i + 1}" playOrder="${i + 1}"><navLabel><text>${esc(label)}</text></navLabel><content src="${f}"/></navPoint>`).join('') +
     '</navMap></ncx>']);
 
-  // Package file: book metadata, file list and reading order
-  // Every tag becomes a subject, so reader apps can search and filter by them.
-  // Like AO3's own EPUBs: "Fanworks" first, then rating, warnings, categories,
-  // fandoms, relationships, characters and additional tags.
+  // package file, book metadata, file list and reading order
   const subjects = ['Fanworks'];
   for (const group of TAG_GROUPS) {
     for (const [key, value] of work.tags) {
@@ -592,7 +586,7 @@ async function writeEpub(work) {
 }
 
 // ------------------------------------------------------------------------ //
-// A tiny ZIP writer
+// a tiny zip writer
 // ------------------------------------------------------------------------ //
 
 const CRC_TABLE = Array.from({length: 256}, (_, n) => {
@@ -648,7 +642,7 @@ async function zip(entries) {
 }
 
 // ------------------------------------------------------------------------ //
-// The page
+// the page
 // ------------------------------------------------------------------------ //
 
 function safeFilename(s) {
@@ -683,8 +677,7 @@ async function convert(files) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(file);
       a.download = file.name;
-      // iPhone and iPad browsers ignore the download name for files made on the page and save
-      // them as a random code instead, so there the link opens the share sheet with the file.
+
       if (IOS && navigator.canShare && navigator.canShare({files: [file]})) {
         a.addEventListener('click', e => {
           e.preventDefault();
@@ -703,7 +696,7 @@ async function convert(files) {
   }
 }
 
-// Reading a dropped folder
+// reading a dropped folder
 function readEntry(entry) {
   if (entry.isFile) return new Promise(ok => entry.file(f => ok([f]), () => ok([])));
   if (!entry.isDirectory) return Promise.resolve([]);
@@ -719,7 +712,7 @@ function readEntry(entry) {
 }
 
 const drop = document.getElementById('drop');
-// Dark mode switch, the same one as on the other pages
+// dark mode switch
 const root = document.documentElement;
 const themeToggle = document.getElementById('theme-toggle');
 const applyTheme = theme => { root.dataset.theme = theme; themeToggle.checked = theme === 'dark'; };
