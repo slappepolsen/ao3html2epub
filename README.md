@@ -3,7 +3,6 @@
   <img src="banner-dark.png#gh-dark-mode-only" alt="ao3html2epub logo" width="480">
 </p>
 
-
 **ao3html2epub** converts an AO3 fic that you downloaded as HTML into an EPUB.
 
 ### 👉 [Click here to use it in your browser](https://slappepolsen.github.io/ao3html2epub/)
