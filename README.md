@@ -11,7 +11,7 @@ You don't have to install anything, and you (and I) also don't upload your files
 
 **Why this?** Since the great outage of October 2026, AO3 only offers downloads as HTML, and then ao3html2epub turns those files into e-books, much like AO3's own EPUB downloads used to be (at least, I tried!).
 
-### Please do go back and leave kudos and comments on the original fic! Writers love hearing from readers! <3
+#### <mark>Please do go back and leave kudos and comments on the original fic! Writers love hearing from readers! &lt;3</mark>
 
 **Site not loading?** Download [`index.html`](index.html) and open it. It works offline too.
 
