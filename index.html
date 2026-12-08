@@ -118,9 +118,11 @@ Questions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365
 <h2>What's new <button id="news-toggle" aria-expanded="false" aria-controls="news">expand</button></h2>
 
 <div id="news" hidden>
+<p><b>December 9, 2026:</b> In Firefox on iPhone, tapping your EPUB now opens the share sheet with the fic's name too, instead of saving it as a random code. Pick Save to Files or Books from there.</p>
+
 <p><b>December 6, 2026:</b> The page now uses a cleaner, more modern font.</p>
 
-<p><b>December 5, 2026:</b> On iPhone, your EPUB now saves with the fic's name instead of a random code.</p>
+<p><b>December 5, 2026:</b> In Chrome on iPhone, your EPUB now saves with the fic's name instead of a random code.</p>
 
 <p><b>December 4, 2026:</b> Summaries and chapter notes in the EPUB are now in italics and indented a bit, like in AO3's own EPUBs, so they're easy to tell apart from the story (thanks for the <a href="https://x.com/domarkle/status/2128723985970201002?a=GaS9TcObyZ182slt3Sc&s=46">suggestion</a>!).</p>
 
@@ -679,8 +681,11 @@ async function convert(files) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(file);
       a.download = file.name;
-
+      // iPhone and iPad browsers save files made on the page under a random code, so there the
+      // link opens the share sheet with the named file. It must not stay a download link: Firefox
+      // on iPhone grabs every tap on one and saves it under the code before the page can step in.
       if (IOS && navigator.canShare && navigator.canShare({files: [file]})) {
+        a.removeAttribute('download');
         a.addEventListener('click', e => {
           e.preventDefault();
           navigator.share({files: [file]}).catch(() => {});
