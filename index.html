@@ -99,9 +99,7 @@
   </label>
   <h1>ao3html<span>2</span>epub</h1>
 </header>
-
 <p>Turns an AO3 fic that you downloaded as HTML into an EPUB or a PDF.</p>
-
 <p>Since the great outage of October 2026, AO3 only offers downloads as HTML. This page turns those files into EPUBs or PDFs, much like AO3's own downloads used to be. This page will only stay up for as long as AO3 can't offer its other download formats again.</p>
 
 <p id="format">Make an <label><input type="radio" name="format" value="epub" checked> EPUB</label> <label><input type="radio" name="format" value="pdf"> PDF</label></p>
@@ -115,58 +113,41 @@
 <ul id="log"></ul>
 
 <p><b>Please do go back and leave kudos and comments on the original fic!</b> Writers love hearing from readers.</p>
-
 <p class="small">Everything happens in your browser. Your files are not uploaded anywhere. Images in stories are left out.</p>
-
 <p class="small">Made by slappepolsen. Give this repo a star on <a href="https://github.com/slappepolsen/ao3html2epub/">GitHub</a>.<br>
 Questions or suggestions? <a href="https://x.com/messages/compose?recipient_id=1687460884883365888">DM me</a></p>
-
 <h2>What's new <button id="news-toggle" aria-expanded="false" aria-controls="news">expand</button></h2>
 
 <div id="news" hidden>
 <p><b>December 11, 2026:</b> You can now make a PDF too.</p>
-
 <p><b>December 10, 2026:</b> Summaries and notes look even more like AO3's own EPUBs (thanks for the suggestion, <a href="https://x.com/It_IsMyKate">@It_IsMyKate</a>!).</p>
-
 <p><b>December 9, 2026:</b> EPUBs now keep the fic's name in Firefox on iPhone too.</p>
-
 <p><b>December 6, 2026:</b> A cleaner, more modern font for the page.</p>
-
 <p><b>December 5, 2026:</b> EPUBs now keep the fic's name on iPhone.</p>
-
 <p><b>December 4, 2026:</b> Summaries and chapter notes are now easier to tell apart from the chapter text (thanks for the <a href="https://x.com/domarkle/status/2128723985970201002?a=GaS9TcObyZ182slt3Sc&s=46">suggestion</a>!).</p>
-
 <p><b>December 3, 2026:</b> Paragraph spacing now matches AO3's own EPUBs (thanks for the <a href="https://github.com/slappepolsen/ao3html2epub/issues/1">suggestion</a>!). DARK MODEEEEEEEE.</p>
-
 <p><b>December 2, 2026:</b> AO3 tags are now saved in the EPUB, so reader apps can sort your fics by them (inspired by <a href="https://x.com/vlkrae/status/2127942596874154331">these tweets</a>). The page also got its own little icon.</p>
-
 <p><b>December 1, 2026:</b> This web page launched, so you don't need the Terminal anymore!</p>
-
 <p><b>November 21, 2026:</b> Instructions now tell you where your downloaded fic probably is.</p>
-
 <p><b>November 20, 2026:</b> Clearer instructions.</p>
-
 <p><b>November 19, 2026:</b> ao3html2epub started out as a small Python script that you ran in the Terminal.</p>
 </div>
 
 <script>
 'use strict';
 
-// ------------------------------------------------------------------------ //
-// a small tree
-// ------------------------------------------------------------------------ //
-
+// ---- a small tree ----
 class Node {
   constructor(tag, attrs, parent) {
     this.tag = tag;
     this.attrs = attrs || Object.create(null);
     this.cls = new Set((this.attrs['class'] || '').toLowerCase().split(/\s+/).filter(Boolean));
-    this.kids = [];  
+    this.kids = [];
     this.parent = parent || null;
   }
   get(key) { return this.attrs[key] || ''; }
   has(key) { return key in this.attrs; }
-  *elements() {  
+  *elements() {
     const stack = [[this, 0]];
     while (stack.length) {
       const top = stack[stack.length - 1];
@@ -182,14 +163,7 @@ class Node {
   find(test) { for (const n of this.elements()) if (test(n)) return n; return null; }
   *ancestors() { for (let n = this.parent; n; n = n.parent) yield n; }
   anyAncestor(test) { for (const a of this.ancestors()) if (test(a)) return true; return false; }
-  previous() { 
-    let prev = null;
-    for (const k of this.parent.kids) {
-      if (k === this) return prev;
-      if (k instanceof Node) prev = k;
-    }
-    return null;
-  }
+  previous() { const sibs = this.parent.kids.filter(k => k instanceof Node); return sibs[sibs.indexOf(this) - 1] || null; }
 }
 
 function decode(bytes) {
@@ -218,10 +192,7 @@ function parseHtml(raw) {
   return root;
 }
 
-// ------------------------------------------------------------------------ //
-// text and XHTML output
-// ------------------------------------------------------------------------ //
-
+// ---- text and XHTML output ----
 const SKIP = new Set(['script', 'style', 'head', 'noscript', 'svg', 'iframe', 'object', 'embed', 'form', 'button',
   'select', 'textarea', 'input', 'img', 'picture', 'video', 'audio', 'canvas', 'template']);
 
@@ -231,17 +202,9 @@ function hidden(n) {
   return SKIP.has(n.tag) || n.cls.has('landmark') || n.has('hidden') || nospace(n.get('style')).includes('display:none');
 }
 
-function text(n) { 
-  const out = [];
-  const walk = x => {
-    for (const k of x.kids) {
-      if (typeof k === 'string') out.push(k);
-      else if (k.tag === 'br') out.push(' ');
-      else if (!hidden(k)) walk(k);
-    }
-  };
-  walk(n);
-  return out.join('').replace(/\s+/g, ' ').trim();
+function text(n) {
+  const walk = x => x.kids.map(k => typeof k === 'string' ? k : k.tag === 'br' ? ' ' : hidden(k) ? '' : walk(k)).join('');
+  return walk(n).replace(/\s+/g, ' ').trim();
 }
 
 const NOT_XML = /[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
@@ -278,38 +241,32 @@ function toXhtml(nodes) {  // rewrite HTML nodes as clean XHTML, keeping only si
     if (tag === 'a' && /^https?:\/\//i.test(href)) {
       out.push('<a href="' + esc(href, true) + '">' + inner + '</a>');
     } else if (KEEP.has(tag)) {
-      // readera fix here
-      const names = [tag === 'p' ? 'p' : '', (tag === 'p' || tag === 'div') && centered(k) ? 'c' : ''].filter(Boolean);
-      const cls = names.length ? ` class="${names.join(' ')}"` : '';
-      out.push('<' + tag + cls + '>' + inner + '</' + tag + '>');
+      // readera fix here: every p gets class "p"
+      const names = [tag === 'p' && 'p', (tag === 'p' || tag === 'div') && centered(k) && 'c'].filter(Boolean).join(' ');
+      out.push('<' + tag + (names ? ` class="${names}"` : '') + '>' + inner + '</' + tag + '>');
     } else {  // span, font, local links...: keep the contents, plus any italic/bold styling
       const style = nospace(k.get('style'));
-      for (const [wrap, pattern] of STYLES) {
-        if (pattern.test(style)) inner = '<' + wrap + '>' + inner + '</' + wrap + '>';
-      }
+      for (const [wrap, pattern] of STYLES) if (pattern.test(style)) inner = '<' + wrap + '>' + inner + '</' + wrap + '>';
       out.push(inner);
     }
   }
   return out.join('');
 }
 
-// ------------------------------------------------------------------------ //
-// finding the story in an AO3 page
-// ------------------------------------------------------------------------ //
-
+// ---- finding the chapter text in an AO3 page ----
 class NotAStory extends Error {}
 
 const noNotes = () => ({summary: [], notes: [], endnotes: []});
 const byId = (root, ident) => root.find(n => n.get('id') === ident);
 
-function noteKind(n) { 
-  for (const a of n.ancestors()) { 
+function noteKind(n) {
+  for (const a of n.ancestors()) {
     const ident = a.get('id').toLowerCase();
     if (a.cls.has('summary')) return 'summary';
     if (ident.includes('endnotes') || ident === 'afterword' || (a.cls.has('end') && a.cls.has('notes'))) return 'endnotes';
     if (a.cls.has('notes') || ident === 'notes') return 'notes';
   }
-  const prev = n.previous(); 
+  const prev = n.previous();
   const label = prev ? text(prev).toLowerCase() : '';
   if (/^(chapter |work )?(summary|notes|end notes):?$/.test(label)) {
     return label.includes('summary') ? 'summary' : label.includes('end') ? 'endnotes' : 'notes';
@@ -317,9 +274,8 @@ function noteKind(n) {
   return null;
 }
 
-function noteBlocks(scope, stories) {  
-  const found = new Set();
-  const result = [];
+function noteBlocks(scope, stories) {
+  const found = new Set(), result = [];
   for (const n of scope.elements()) {
     if ((n.tag !== 'div' && n.tag !== 'blockquote') || !n.cls.has('userstuff') || stories.has(n)) continue;
     if (n.anyAncestor(a => stories.has(a) || found.has(a))) continue;
@@ -329,7 +285,7 @@ function noteBlocks(scope, stories) {
   return result;
 }
 
-function isStory(n, box) {  
+function isStory(n, box) {
   if (n.tag !== 'div' || !n.cls.has('userstuff')) return false;
   for (const a of n.ancestors()) {
     if (a === box) return true;
@@ -342,15 +298,11 @@ function isHeading(n) {
   return ((n.tag === 'h2' || n.tag === 'h3') && n.cls.has('title')) || (n.tag === 'h2' && n.cls.has('heading'));
 }
 
-function chapterParts(story, stories) {  
-  for (const a of story.ancestors()) {
-    if (a.get('id').startsWith('chapter-')) return [a]; 
-  }
-  const parts = [];  
-  const prev = story.previous();
-  if (prev && prev.cls.has('meta')) parts.push(prev);
+function chapterParts(story, stories) {
+  for (const a of story.ancestors()) if (a.get('id').startsWith('chapter-')) return [a];
+  const prev = story.previous(), parts = prev && prev.cls.has('meta') ? [prev] : [];
   const siblings = story.parent.kids.filter(k => k instanceof Node);
-  for (const sib of siblings.slice(siblings.indexOf(story) + 1)) { 
+  for (const sib of siblings.slice(siblings.indexOf(story) + 1)) {
     if (stories.has(sib) || ['preface', 'afterword'].includes(sib.get('id')) || sib.find(isHeading)) break;
     parts.push(sib);
   }
@@ -358,16 +310,10 @@ function chapterParts(story, stories) {
 }
 
 function findChapters(root) {
-  const box = byId(root, 'chapters');
-  let stories;
-  if (box) {
-    stories = [...box.elements()].filter(n => isStory(n, box));
-    if (!stories.length) stories = [box];
-  } else { 
-    stories = [...root.elements()].filter(n => isStory(n, root));
-  }
-  const storySet = new Set(stories);
-  const chapters = [];
+  const box = byId(root, 'chapters'), scope = box || root;
+  let stories = [...scope.elements()].filter(n => isStory(n, scope));
+  if (box && !stories.length) stories = [box];
+  const storySet = new Set(stories), chapters = [];
   for (const story of stories) {
     const ch = {story, title: '', notes: noNotes()};
     for (const part of chapterParts(story, storySet)) {
@@ -383,36 +329,33 @@ function findChapters(root) {
 const WARNINGS = ['Creator Chose Not To Use Archive Warnings', 'No Archive Warnings Apply', 'Graphic Depictions Of Violence',
   'Major Character Death', 'Rape/Non-Con', 'Underage Sex'];
 const TAG_GROUPS = [/^ratings?$/i, /^(archive )?warnings?$/i, /^categor(y|ies)$/i, /^fandoms?$/i,
-  /^relationships?$/i, /^characters?$/i, /^(additional|freeform) tags?$/i]; 
+  /^relationships?$/i, /^characters?$/i, /^(additional|freeform) tags?$/i];
+const tagList = root => root.find(n => n.tag === 'dl' && (n.cls.has('tags') || (n.cls.has('work') && n.cls.has('meta'))));
 const reEscape = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 const unique = list => [...new Set(list)];
+const splitTags = value => value.split(', ').map(s => s.trim()).filter(Boolean);
 
-function readTags(root) {  
-  const dl = root.find(n => n.tag === 'dl' && (n.cls.has('tags') || (n.cls.has('work') && n.cls.has('meta'))));
-  const pairs = [];
+function readTags(root) {
+  const dl = tagList(root), pairs = [];
   let key = null;
   for (const n of dl ? dl.elements() : []) {
-    if (n.tag === 'dt') {
-      key = text(n).replace(/:+$/, '').trim();
-    } else if (n.tag === 'dd' && key) {
-      if (!n.find(m => m.tag === 'dl')) {  
+    if (n.tag === 'dt') key = text(n).replace(/:+$/, '').trim();
+    else if (n.tag === 'dd' && key) {
+      if (!n.find(m => m.tag === 'dl')) {
         const items = [...n.elements()].filter(li => li.tag === 'li').map(text);
         const value = items.length ? items.join(', ') : text(n);
-        if (key.toLowerCase() === 'stats') { 
-          for (const m of value.matchAll(/([\p{L}\p{N}_]+):\s*(.*?)(?=\s+[\p{L}\p{N}_]+:|$)/gu)) pairs.push([m[1], m[2]]);
-        } else {
-          pairs.push([key, value]);
-        }
+        if (key.toLowerCase() !== 'stats') pairs.push([key, value]);
+        else for (const m of value.matchAll(/([\p{L}\p{N}_]+):\s*(.*?)(?=\s+[\p{L}\p{N}_]+:|$)/gu)) pairs.push([m[1], m[2]]);
       }
       key = null;
     }
   }
   const tags = [];
   for (let [k, value] of pairs) {
-    value = unique(value.split(', ').filter(Boolean)).join(', '); 
+    value = unique(value.split(', ').filter(Boolean)).join(', ');
     const warnings = WARNINGS.filter(w => value.includes(w));
     if (warnings.length && !value.replace(new RegExp(warnings.map(reEscape).join('|'), 'g'), '').replace(/^[ ,]+|[ ,]+$/g, '')) {
-      value = warnings.join(', '); 
+      value = warnings.join(', ');
     }
     if (value && !['kudos', 'hits', 'comments', 'bookmarks', 'source', 'original'].includes(k.toLowerCase())) tags.push([k, value]);
   }
@@ -441,11 +384,9 @@ function language(root, tagMap) {
 
 function readWork(raw) {
   const root = parseHtml(raw);
-  const work = {title: 'Untitled', author: 'Anonymous', lang: 'en', source: '', tags: [], notes: noNotes()};
-  work.root = root;
   const [chapters, stories] = findChapters(root);
   if (!chapters.length) throw new NotAStory('no AO3 story found');
-  work.chapters = chapters;
+  const work = {root, chapters, author: 'Anonymous', notes: noNotes()};
 
   const inChapters = new Set(chapters.flatMap(ch => Object.values(ch.notes).flat()));
   for (const [kind, n] of noteBlocks(root, stories)) if (!inChapters.has(n)) work.notes[kind].push(n);
@@ -453,8 +394,8 @@ function readWork(raw) {
   const preface = byId(root, 'preface') || root;
   const h = root.find(n => n.tag === 'h2' && n.cls.has('title') && n.cls.has('heading')) ||
     preface.find(n => n.tag === 'h1' && n.anyAncestor(a => a.cls.has('meta')));
-  let pageTitle = root.find(n => n.tag === 'title');
-  pageTitle = pageTitle ? text(pageTitle).replace(/\s*\[Archive of Our Own\]$/, '') : '';
+  const titleTag = root.find(n => n.tag === 'title');
+  const pageTitle = titleTag ? text(titleTag).replace(/\s*\[Archive of Our Own\]$/, '') : '';
   work.title = (h ? text(h) : '') || pageTitle || 'Untitled';
 
   const byline = root.find(n => n.cls.has('byline'));
@@ -472,10 +413,7 @@ function readWork(raw) {
   return work;
 }
 
-// ------------------------------------------------------------------------ //
-// writing the EPUB
-// ------------------------------------------------------------------------ //
-
+// ---- writing the EPUB ----
 const CSS = `body{font-family:serif;margin:0 5pt}
 h1{text-align:center;font-size:1.6em;margin:1.2em 0 .2em}
 h2{text-align:center;font-size:1.25em;margin:1.4em 0 .8em}
@@ -548,10 +486,8 @@ async function writeEpub(work) {
 
   // afterword
   body = notesHtml('End Notes', work.notes.endnotes);
-  if (work.source) {
-    body += `<p class="message">Please <a href="${link}">drop by the Archive</a> and leave kudos or a ` +
-      `<a href="${link}/comments/new">comment</a> to let the creator know if you enjoyed their work!</p>\n`;
-  }
+  if (work.source) body += `<p class="message">Please <a href="${link}">drop by the Archive</a> and leave kudos or a ` +
+    `<a href="${link}/comments/new">comment</a> to let the creator know if you enjoyed their work!</p>\n`;
   if (body) {
     files.push(['afterword.xhtml', page('Afterword', '<h2>Afterword</h2>\n' + body, work.lang)]);
     toc.push(['Afterword', 'afterword.xhtml']);
@@ -569,11 +505,7 @@ async function writeEpub(work) {
 
   // package file, book metadata, file list and reading order
   const subjects = ['Fanworks'];
-  for (const group of TAG_GROUPS) {
-    for (const [key, value] of work.tags) {
-      if (group.test(key)) subjects.push(...value.split(', ').map(s => s.trim()).filter(Boolean));
-    }
-  }
+  for (const group of TAG_GROUPS) for (const [key, value] of work.tags) if (group.test(key)) subjects.push(...splitTags(value));
   let extra = unique(subjects).map(s => `<dc:subject>${esc(s)}</dc:subject>`).join('');
   if (work.source) extra += `<dc:source>${esc(work.source)}</dc:source>`;
   if (work.notes.summary.length) extra += `<dc:description>${esc(cut(work.notes.summary.map(text).join(' '), 1500))}</dc:description>`;
@@ -600,13 +532,7 @@ async function writeEpub(work) {
   ]);
 }
 
-// ------------------------------------------------------------------------ //
-// Writing the PDF, laid out like AO3's own PDF downloads
-// ------------------------------------------------------------------------ //
-
-// AO3's PDFs use Times New Roman on letter-size pages. Tinos has the same letter
-// widths as Times New Roman, so lines break in the same places. The PDF maker and
-// the fonts are only fetched the first time someone asks for a PDF.
+// ---- writing the PDF ----
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 const PDF_LIB = [CDN + 'pdfmake@0.2.20/build/pdfmake.min.js', 'sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs'];
 const TINOS = CDN + '@expo-google-fonts/tinos@0.4.2/';
@@ -622,17 +548,12 @@ const loaded = {};
 function once(key, make) { return loaded[key] || (loaded[key] = make().catch(e => { delete loaded[key]; throw e; })); }
 
 function loadScript([src, integrity]) {
-  return new Promise((ok, fail) => {
-    const s = document.createElement('script');
-    s.src = src; s.integrity = integrity; s.crossOrigin = 'anonymous';
-    s.onload = ok; s.onerror = () => fail(new Error('could not load the PDF maker. Check your internet connection and try again.'));
-    document.head.appendChild(s);
-  });
+  return new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), {src, integrity, crossOrigin: 'anonymous',
+    onload: ok, onerror: () => fail(new Error('could not load the PDF maker. Check your internet connection and try again.'))})));
 }
 
 async function loadFont([url, integrity]) {
-  let res;
-  try { res = await fetch(url, {integrity}); } catch (e) { res = null; }
+  const res = await fetch(url, {integrity}).catch(() => null);
   if (!res || !res.ok) throw new Error('could not load the PDF fonts. Check your internet connection and try again.');
   const bytes = new Uint8Array(await res.arrayBuffer());
   let bin = '';
@@ -679,9 +600,7 @@ function fontChars(buf) {  // the set of characters a TrueType font has letters 
 const pdfReady = () => once('pdf', async () => {
   const names = Object.keys(PDF_FONTS);
   const [, ...fonts] = await Promise.all([loadScript(PDF_LIB), ...names.map(k => loadFont(PDF_FONTS[k]))]);
-  const vfs = {};
-  names.forEach((k, i) => { vfs['tinos-' + k + '.ttf'] = fonts[i].base64; });
-  window.pdfMake.vfs = vfs;
+  window.pdfMake.vfs = Object.fromEntries(names.map((k, i) => ['tinos-' + k + '.ttf', fonts[i].base64]));
   window.pdfMake.fonts = {Tinos: Object.fromEntries(names.map(k => [k, 'tinos-' + k + '.ttf']))};
   return fonts[0].chars;
 });
@@ -693,7 +612,7 @@ const emojiReady = () => once('emoji', async () => {
   return font.chars;
 });
 
-// Sizes, in points, measured from AO3's PDFs
+// sizes
 const PT = 15;              // body text
 const BLUE = '#0000ee';     // links
 const SMALL = PT * .75;     // "See the end of the work for more notes"
@@ -738,15 +657,14 @@ class Flow {  // turns HTML into a flat list of paragraphs, with CSS-like margin
   text(s, style) { this.runs.push({...style, text: s.replace(INVISIBLE, '').replace(NOT_XML, '')}); }
   html(nodes, ctx) {
     for (const k of nodes) {
-      if (typeof k === 'string') { this.text(k, ctx.style); if (ctx.pre) this.runs[this.runs.length - 1].pre = true; continue; }
+      if (typeof k === 'string') { this.text(k, ctx.style); this.runs[this.runs.length - 1].pre = ctx.pre; continue; }
       if (hidden(k)) continue;
       const tag = RENAME[k.tag] || k.tag;
       if (tag === 'br') { this.runs.push({...ctx.style, text: '\n'}); continue; }
       if (tag === 'hr') {
         this.flush(ctx); this.space(PT / 2);
         this.add({canvas: [{type: 'line', x1: 0, y1: 0, x2: 458 - ctx.indent, y2: 0, lineWidth: 1, lineColor: '#888'}]}, ctx);
-        this.space(PT / 2);
-        continue;
+        this.space(PT / 2); continue;
       }
       const block = KEEP.has(tag) && !['em', 'i', 'strong', 'b', 'u', 's', 'sup', 'sub', 'small', 'code'].includes(tag);
       if (!block) {  // inline: carry the styling down to the text inside
@@ -764,7 +682,7 @@ class Flow {  // turns HTML into a flat list of paragraphs, with CSS-like margin
         this.html(k.kids, {...ctx, style});
         continue;
       }
-      // block: start a new paragraph, with space around it like a browser would
+     
       this.flush(ctx);
       const inner = {...ctx, style: {...ctx.style}, align: centered(k) ? 'center' : ctx.align};
       let around = 0;
@@ -777,10 +695,7 @@ class Flow {  // turns HTML into a flat list of paragraphs, with CSS-like margin
       const al = k.get('align').toLowerCase() || (nospace(k.get('style')).match(/text-align:(left|right|center|justify)/) || [])[1];
       if (al === 'right' || al === 'justify') inner.align = al;
       this.space(around);
-      if (tag === 'li') {
-        const n = ctx.list === 'ol' ? ++ctx.count : 0;
-        this.runs.push({...inner.style, text: n ? n + '. ' : '• ', pre: true});
-      }
+      if (tag === 'li') this.runs.push({...inner.style, text: ctx.list === 'ol' ? ++ctx.count + '. ' : '• ', pre: true});
       if (tag === 'td' || tag === 'th') this.runs.push({text: ' '});
       this.html(k.kids, inner);
       if (tag !== 'td' && tag !== 'th') this.flush(inner);
@@ -798,8 +713,7 @@ function flow(nodes, indent) {
 }
 
 function tagBlock(root) {  // the tag list at the top of an AO3 download, with its links, as [label, runs]
-  const dl = root.find(n => n.tag === 'dl' && (n.cls.has('tags') || (n.cls.has('work') && n.cls.has('meta'))));
-  const out = [];
+  const dl = tagList(root), out = [];
   let label = null;
   for (const n of dl ? dl.elements() : []) {
     if (n.anyAncestor(a => a.tag === 'dd')) continue;
@@ -838,17 +752,19 @@ function notesFlow(f, label, nodes, id) {  // a bold "Summary", "Notes"... and t
   f.space(PT);
 }
 
-function seeEnd(f, what, more, target) {
+function topNotes(f, prefix, notes, what, target) {  // summary and notes, or a pointer to the notes at the end
+  notesFlow(f, prefix + 'Summary', notes.summary);
+  const more = notes.notes.length > 0;
+  if (more) notesFlow(f, prefix + 'Notes', notes.notes);
+  if (!notes.endnotes.length) return;
+  if (!more) { f.space(PT); f.add({text: prefix + 'Notes', bold: true}, {indent: 0}); }
   f.space(PT);
   f.add({text: [{text: `See the end of the ${what} for `}, {text: more ? 'more notes' : 'notes', linkToDestination: target, color: BLUE, decoration: 'underline'}], fontSize: SMALL}, {indent: 0});
 }
 
 function workKeywords(work) {  // "Fanworks" and every tag, like AO3's PDFs
-  const order = [0, 3, 4, 5, 6, 2, 1];  // rating, fandoms, relationships, characters, additional tags, category, warnings
-  const words = ['Fanworks'];
-  for (const g of order) {
-    for (const [key, value] of work.tags) if (TAG_GROUPS[g].test(key)) words.push(...value.split(', ').map(s => s.trim()).filter(Boolean));
-  }
+  const words = ['Fanworks'];  // rating, fandoms, relationships, characters, additional tags, category, warnings
+  for (const g of [0, 3, 4, 5, 6, 2, 1]) for (const [key, value] of work.tags) if (TAG_GROUPS[g].test(key)) words.push(...splitTags(value));
   return unique(words).join(', ');
 }
 
@@ -856,19 +772,13 @@ async function writePdf(work) {
   const mainChars = await pdfReady();
   const sections = [];
 
-  // Page 1: title, where it was posted, and the tags
   let f = new Flow();
   const top = [{text: work.title, bold: true}, {text: '\n'}];
   if (work.source) top.push({text: 'Posted originally on the '}, link('Archive of Our Own', 'https://archiveofourown.org/'), {text: ' at '}, link(work.source, work.source), {text: '.'});
   f.add({text: top, alignment: 'center'}, {indent: 0});
-  for (const [label, runs] of tagBlock(work.root)) {
-    f.space(PT);
-    f.add({text: label, bold: true}, {indent: 0});
-    f.add({text: runs}, {indent: PT});
-  }
+  for (const [label, runs] of tagBlock(work.root)) { f.space(PT); f.add({text: label, bold: true}, {indent: 0}); f.add({text: runs}, {indent: PT}); }
   sections.push(f.items);
 
-  // Page 2: title, author, summary and notes
   f = new Flow();
   f.add({text: work.title, bold: true, fontSize: HEADINGS.h1, alignment: 'center'}, {indent: 0});
   f.space(PT);
@@ -877,14 +787,9 @@ async function writePdf(work) {
   byline = byline.length === 1 ? byline[0].text : [{text: work.author}];
   if (!/^by\s/i.test(byline[0].text)) byline.unshift({text: 'by '});
   f.add({text: byline, alignment: 'center'}, {indent: 0});
-  notesFlow(f, 'Summary', work.notes.summary);
-  const endnotes = work.notes.endnotes.length > 0;
-  if (work.notes.notes.length) notesFlow(f, 'Notes', work.notes.notes);
-  else if (endnotes) { f.space(PT); f.add({text: 'Notes', bold: true}, {indent: 0}); }
-  if (endnotes) seeEnd(f, 'work', work.notes.notes.length > 0, 'endnotes');
+  topNotes(f, '', work.notes, 'work', 'endnotes');
   sections.push(f.items);
 
-  // One page break before each chapter, with its own summary and notes
   const multi = work.chapters.length > 1;
   work.chapters.forEach((ch, idx) => {
     const i = idx + 1, end = 'chapter_' + i + '_endnotes';
@@ -894,11 +799,7 @@ async function writePdf(work) {
       if (/^\d+\.\s*/.test(title)) title = 'Chapter ' + title.replace(/^(\d+)\.\s*/, '$1: ').replace(/: $/, '');
       f.add({text: title, bold: true, fontSize: HEADINGS.h2}, {indent: 0});
       f.space(PT);
-      notesFlow(f, 'Chapter Summary', ch.notes.summary);
-      const chEnd = ch.notes.endnotes.length > 0;
-      if (ch.notes.notes.length) notesFlow(f, 'Chapter Notes', ch.notes.notes);
-      else if (chEnd) { f.space(PT); f.add({text: 'Chapter Notes', bold: true}, {indent: 0}); }
-      if (chEnd) seeEnd(f, 'chapter', ch.notes.notes.length > 0, end);
+      topNotes(f, 'Chapter ', ch.notes, 'chapter', end);
       f.space(PT);
     }
     f.html(ch.story.kids, {indent: 0, style: {}});
@@ -907,22 +808,14 @@ async function writePdf(work) {
     sections.push(f.items);
   });
 
-  // Last page: the work's end notes, and a nudge to comment on AO3
   f = new Flow();
   notesFlow(f, 'End Notes', work.notes.endnotes, 'endnotes');
-  if (work.source) {
-    f.space(PT);
-    f.add({text: [{text: 'Please '}, link('drop by the Archive and comment', work.source + '/comments/new'),
-      {text: ' to let the creator know if you enjoyed their work!'}], alignment: 'center'}, {indent: 0});
-  }
+  if (work.source) f.space(PT), f.add({text: [{text: 'Please '}, link('drop by the Archive and comment', work.source + '/comments/new'),
+    {text: ' to let the creator know if you enjoyed their work!'}], alignment: 'center'}, {indent: 0});
   sections.push(f.items);
 
-  // Fonts: letters Tinos doesn't have (mostly emoji) come from Noto Emoji
-  const content = [];
-  for (const items of sections.filter(s => s.length)) {
-    if (content.length) items[0].pageBreak = 'before';
-    content.push(...items);
-  }
+  // fonts
+  const content = sections.filter(s => s.length).flatMap((items, i) => { if (i) items[0].pageBreak = 'before'; return items; });
   const runs = content.flatMap(item => item.text || []);
   const missing = new Set();
   let emoji = null, rtl = false;
@@ -933,24 +826,22 @@ async function writePdf(work) {
       if (c > 0x20 && !mainChars.has(c)) missing.add(c);
     }
   }
-  if (missing.size) {
-    try { emoji = await emojiReady(); } catch (e) { emoji = new Set(); }
-  }
+  if (missing.size) emoji = await emojiReady().catch(() => new Set());
   const joiner = c => c === 0x200d || c === 0xfe0f || c === 0xfe0e || c === 0x20e3 || (c >= 0x1f3fb && c <= 0x1f3ff) || (c >= 0xe0020 && c <= 0xe007f);
   const unshown = new Set();
   const split = r => {  // a run of text, cut where the font has to change
     if (!emoji) return [r];
-    const parts = [];
+    const parts = [], cut = () => cur && parts.push(curEmoji ? {...r, text: cur, font: 'Emoji'} : {...r, text: cur});
     let cur = '', curEmoji = false;
     for (const ch of r.text) {
       const c = ch.codePointAt(0);
       let isEmoji = curEmoji && joiner(c) ? true : !mainChars.has(c) && emoji.has(c);
       if (c === 0xfe0f || c === 0xfe0e) { if (!curEmoji) continue; isEmoji = true; }
       if (c > 0x20 && !mainChars.has(c) && !emoji.has(c) && !joiner(c)) unshown.add(ch);
-      if (cur && isEmoji !== curEmoji) { parts.push(curEmoji ? {...r, text: cur, font: 'Emoji'} : {...r, text: cur}); cur = ''; }
+      if (isEmoji !== curEmoji) { cut(); cur = ''; }
       cur += ch; curEmoji = isEmoji;
     }
-    if (cur) parts.push(curEmoji ? {...r, text: cur, font: 'Emoji'} : {...r, text: cur});
+    cut();
     return parts;
   };
   for (const item of content) if (Array.isArray(item.text)) item.text = item.text.flatMap(split);
@@ -963,19 +854,13 @@ async function writePdf(work) {
     defaultStyle: {font: 'Tinos', fontSize: PT, lineHeight: 1},
     content,
   };
-  const blob = await new Promise((ok, fail) => {
-    try { window.pdfMake.createPdf(doc).getBlob(ok); } catch (e) { fail(e); }
-  });
-  let note = '';
-  if (unshown.size) note = `Some characters can't be shown in the PDF (like ${[...unshown].slice(0, 3).join(' ')}). The EPUB shows them.`;
-  else if (rtl) note = 'Right-to-left text (like Hebrew or Arabic) may come out in the wrong order in the PDF. The EPUB gets it right.';
+  const blob = await new Promise((ok, fail) => { try { window.pdfMake.createPdf(doc).getBlob(ok); } catch (e) { fail(e); } });
+  const note = unshown.size ? `Some characters can't be shown in the PDF (like ${[...unshown].slice(0, 3).join(' ')}). The EPUB shows them.`
+    : rtl ? 'Right-to-left text (like Hebrew or Arabic) may come out in the wrong order in the PDF. The EPUB gets it right.' : '';
   return [new Blob([blob], {type: 'application/pdf'}), note];
 }
 
-// ------------------------------------------------------------------------ //
-// a tiny zip writer
-// ------------------------------------------------------------------------ //
-
+// ---- a tiny zip writer ----
 const CRC_TABLE = Array.from({length: 256}, (_, n) => {
   for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n >>> 0;
@@ -990,6 +875,13 @@ function crc32(bytes) {
 async function deflate(bytes) {
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function bytesLE(fields) {  // little-endian numbers of 2 or 4 bytes (a 12 means 12 zero bytes)
+  const out = new Uint8Array(fields.reduce((n, [, size]) => n + size, 0));
+  let at = 0;
+  for (const [value, size] of fields) { for (let i = 0; i < size && i < 4; i++) out[at + i] = (value >>> (8 * i)) & 0xff; at += size; }
+  return out;
 }
 
 async function zip(entries) {
@@ -1007,31 +899,18 @@ async function zip(entries) {
       try { stored = await deflate(data); method = 8; } catch (e) { stored = data; }
     }
     const crc = crc32(data);
-    const head = new DataView(new ArrayBuffer(30));
-    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true);
-    head.setUint16(8, method, true); head.setUint16(10, time, true); head.setUint16(12, date, true);
-    head.setUint32(14, crc, true); head.setUint32(18, stored.length, true); head.setUint32(22, data.length, true);
-    head.setUint16(26, nameBytes.length, true); head.setUint16(28, 0, true);
-    const cd = new DataView(new ArrayBuffer(46));
-    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true);
-    cd.setUint16(10, method, true); cd.setUint16(12, time, true); cd.setUint16(14, date, true);
-    cd.setUint32(16, crc, true); cd.setUint32(20, stored.length, true); cd.setUint32(24, data.length, true);
-    cd.setUint16(28, nameBytes.length, true); cd.setUint32(42, offset, true);
-    parts.push(head, nameBytes, stored);
-    central.push(cd, nameBytes);
+    // version, flags (UTF-8 names), method, time, date, crc, sizes, name length
+    const common = [[20, 2], [0x0800, 2], [method, 2], [time, 2], [date, 2], [crc, 4], [stored.length, 4], [data.length, 4], [nameBytes.length, 2]];
+    parts.push(bytesLE([[0x04034b50, 4], ...common, [0, 2]]), nameBytes, stored);
+    central.push(bytesLE([[0x02014b50, 4], [20, 2], ...common, [0, 12], [offset, 4]]), nameBytes);
     offset += 30 + nameBytes.length + stored.length;
   }
   const cdSize = central.reduce((s, p) => s + p.byteLength, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
-  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  const end = bytesLE([[0x06054b50, 4], [0, 4], [entries.length, 2], [entries.length, 2], [cdSize, 4], [offset, 4], [0, 2]]);
   return new Blob([...parts, ...central, end], {type: 'application/epub+zip'});
 }
 
-// ------------------------------------------------------------------------ //
-// the page
-// ------------------------------------------------------------------------ //
-
+// ---- the page ----
 function safeFilename(s) {
   s = s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '');
   return cut(s, 110).replace(/^[ .]+|[ .]+$/g, '') || 'book';
@@ -1047,12 +926,11 @@ function say(msg, cls) {
   return li;
 }
 
+const load = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
 const format = () => document.querySelector('input[name=format]:checked').value;
-try {  // remember the last choice
-  const saved = localStorage.getItem('format');
-  if (saved) document.querySelector(`input[name=format][value=${saved === 'pdf' ? 'pdf' : 'epub'}]`).checked = true;
-} catch (e) {}
-document.getElementById('format').onchange = () => { try { localStorage.setItem('format', format()); } catch (e) {} };
+if (load('format')) document.querySelector(`input[name=format][value=${load('format') === 'pdf' ? 'pdf' : 'epub'}]`).checked = true;  // the last choice
+document.getElementById('format').onchange = () => save('format', format());
 
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -1069,20 +947,16 @@ async function convert(files) {
       for (let n = 2, base = name; used.has(name.toLowerCase()); n++) name = `${base} (${n})`;
       used.add(name.toLowerCase());
       const pdf = format() === 'pdf';
-      let busy = null;
-      if (pdf) {  // a turning gear while the PDF is made, which takes a moment
-        busy = say('');
-        busy.innerHTML = GEAR + '<span></span>';
-        const text = busy.lastChild;
-        if (!window.pdfMake) {
-          text.textContent = 'Getting the PDF maker ready (only the first time)...';
-          try { await pdfReady(); } catch (e) { busy.remove(); throw e; }
-        }
-        text.textContent = 'Making your PDF...';
-        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));  // let the gear show first
-      }
+      const busy = pdf && say('');  // a turning gear while the PDF is made, which takes a moment
       let blob, note;
       try {
+        if (busy) {
+          busy.innerHTML = GEAR + '<span></span>';
+          busy.lastChild.textContent = window.pdfMake ? '' : 'Getting the PDF maker ready (only the first time)...';
+          await pdfReady();
+          busy.lastChild.textContent = 'Making your PDF...';
+          await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));  // let the gear show first
+        }
         [blob, note] = pdf ? await writePdf(work) : [await writeEpub(work), ''];
       } finally {
         if (busy) busy.remove();
@@ -1092,15 +966,9 @@ async function convert(files) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(file);
       a.download = file.name;
-      // iPhone and iPad browsers save files made on the page under a random code, so there the
-      // link opens the share sheet with the named file. It must not stay a download link: Firefox
-      // on iPhone grabs every tap on one and saves it under the code before the page can step in.
       if (IOS && navigator.canShare && navigator.canShare({files: [file]})) {
         a.removeAttribute('download');
-        a.addEventListener('click', e => {
-          e.preventDefault();
-          navigator.share({files: [file]}).catch(() => {});
-        });
+        a.addEventListener('click', e => { e.preventDefault(); navigator.share({files: [file]}).catch(() => {}); });
       }
       a.innerHTML = '<svg class="dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       a.append(name + ext);
@@ -1136,21 +1004,11 @@ const root = document.documentElement;
 const themeToggle = document.getElementById('theme-toggle');
 const applyTheme = theme => { root.dataset.theme = theme; themeToggle.checked = theme === 'dark'; };
 applyTheme(root.dataset.theme);
-themeToggle.addEventListener('change', () => {
-  const theme = themeToggle.checked ? 'dark' : 'light';
-  try { localStorage.setItem('theme', theme); } catch (e) {}
-  applyTheme(theme);
-});
-// follow the system setting until a choice has been saved
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-  let saved = null;
-  try { saved = localStorage.getItem('theme'); } catch (e2) {}
-  if (!saved) applyTheme(e.matches ? 'dark' : 'light');
-});
+themeToggle.addEventListener('change', () => { const theme = themeToggle.checked ? 'dark' : 'light'; save('theme', theme); applyTheme(theme); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!load('theme')) applyTheme(e.matches ? 'dark' : 'light'); });
 
-const newsToggle = document.getElementById('news-toggle');
+const newsToggle = document.getElementById('news-toggle'), news = document.getElementById('news');
 newsToggle.onclick = () => {
-  const news = document.getElementById('news');
   news.hidden = !news.hidden;
   newsToggle.textContent = news.hidden ? 'expand' : 'collapse';
   newsToggle.setAttribute('aria-expanded', String(!news.hidden));
@@ -1161,8 +1019,7 @@ input.onchange = () => { convert([...input.files]); input.value = ''; };
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = async e => {
-  e.preventDefault();
-  drop.classList.remove('over');
+  e.preventDefault(); drop.classList.remove('over');
   const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
   const files = entries.length ? (await Promise.all(entries.map(readEntry))).flat() : [...e.dataTransfer.files];
   convert(files);
