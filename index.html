@@ -51,6 +51,8 @@
   #format input { margin: 0 .2em 0 0; accent-color: var(--accent); }
   h2 button { font-size: .91em; font-weight: normal; }
   .dl { width: .9em; height: .9em; margin-right: .25em; vertical-align: -.1em; }
+  .gear { width: 1em; height: 1em; margin-right: .3em; vertical-align: -.15em; animation: spin 1.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   .theme-switch {
     position: absolute; top: 0; right: 0;
@@ -1054,6 +1056,8 @@ document.getElementById('format').onchange = () => { try { localStorage.setItem(
 
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+const GEAR = '<svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 1h3.4l.5 3a8 8 0 0 1 2.2.9l2.5-1.8 2.4 2.4-1.8 2.5a8 8 0 0 1 .9 2.2l3 .5v3.4l-3 .5a8 8 0 0 1-.9 2.2l1.8 2.5-2.4 2.4-2.5-1.8a8 8 0 0 1-2.2.9l-.5 3h-3.4l-.5-3a8 8 0 0 1-2.2-.9l-2.5 1.8-2.4-2.4 1.8-2.5a8 8 0 0 1-.9-2.2l-3-.5v-3.4l3-.5a8 8 0 0 1 .9-2.2L3.1 5.5l2.4-2.4 2.5 1.8a8 8 0 0 1 2.2-.9zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>';
+
 async function convert(files) {
   files = files.filter(f => /\.html?$/i.test(f.name) && !f.name.startsWith('.'));
   if (!files.length) { say('No HTML files there. Download your fic from AO3 with Download > HTML.', 'bad'); return; }
@@ -1065,8 +1069,24 @@ async function convert(files) {
       for (let n = 2, base = name; used.has(name.toLowerCase()); n++) name = `${base} (${n})`;
       used.add(name.toLowerCase());
       const pdf = format() === 'pdf';
-      if (pdf && !window.pdfMake) say('Getting the PDF maker ready (only the first time)...');
-      const [blob, note] = pdf ? await writePdf(work) : [await writeEpub(work), ''];
+      let busy = null;
+      if (pdf) {  // a turning gear while the PDF is made, which takes a moment
+        busy = say('');
+        busy.innerHTML = GEAR + '<span></span>';
+        const text = busy.lastChild;
+        if (!window.pdfMake) {
+          text.textContent = 'Getting the PDF maker ready (only the first time)...';
+          try { await pdfReady(); } catch (e) { busy.remove(); throw e; }
+        }
+        text.textContent = 'Making your PDF...';
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));  // let the gear show first
+      }
+      let blob, note;
+      try {
+        [blob, note] = pdf ? await writePdf(work) : [await writeEpub(work), ''];
+      } finally {
+        if (busy) busy.remove();
+      }
       const ext = pdf ? '.pdf' : '.epub';
       const file = new File([blob], name + ext, {type: pdf ? 'application/pdf' : 'application/epub+zip'});
       const a = document.createElement('a');
