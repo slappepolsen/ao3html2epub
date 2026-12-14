@@ -119,6 +119,7 @@ Questions or suggestions? <a href="https://x.com/messages/compose?recipient_id=1
 <h2>What's new <button id="news-toggle" aria-expanded="false" aria-controls="news">expand</button></h2>
 
 <div id="news" hidden>
+<p><b>December 14, 2026:</b> PDFs now have chapter bookmarks.</p>
 <p><b>December 11, 2026:</b> You can now make a PDF too.</p>
 <p><b>December 10, 2026:</b> Summaries and notes look even more like AO3's own EPUBs (thanks for the suggestion, <a href="https://x.com/It_IsMyKate">@It_IsMyKate</a>!).</p>
 <p><b>December 9, 2026:</b> EPUBs now keep the fic's name in Firefox on iPhone too.</p>
@@ -534,7 +535,7 @@ async function writeEpub(work) {
 
 // ---- writing the PDF ----
 const CDN = 'https://cdn.jsdelivr.net/npm/';
-const PDF_LIB = [CDN + 'pdfmake@0.2.20/build/pdfmake.min.js', 'sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs'];
+const PDF_LIB = [CDN + 'pdfmake@0.3.16/build/pdfmake.min.js', 'sha384-anj6SamiSsw6vdc+YIetN+6p4izvnuhC9LxwXb7C41yeIR2Rn3i3jJCeZ7yWNwCB'];
 const TINOS = CDN + '@expo-google-fonts/tinos@0.4.2/';
 const PDF_FONTS = {
   normal: [TINOS + '400Regular/Tinos_400Regular.ttf', 'sha384-M7MBSeVSiFWnf9hkKBt2EinuFIAi6h6Xm7D6fmSz4vH1cT0fd8HPi4xHHK4vfZmu'],
@@ -600,15 +601,15 @@ function fontChars(buf) {  // the set of characters a TrueType font has letters 
 const pdfReady = () => once('pdf', async () => {
   const names = Object.keys(PDF_FONTS);
   const [, ...fonts] = await Promise.all([loadScript(PDF_LIB), ...names.map(k => loadFont(PDF_FONTS[k]))]);
-  window.pdfMake.vfs = Object.fromEntries(names.map((k, i) => ['tinos-' + k + '.ttf', fonts[i].base64]));
-  window.pdfMake.fonts = {Tinos: Object.fromEntries(names.map(k => [k, 'tinos-' + k + '.ttf']))};
+  window.pdfMake.addVirtualFileSystem(Object.fromEntries(names.map((k, i) => ['tinos-' + k + '.ttf', fonts[i].base64])));
+  window.pdfMake.setFonts({Tinos: Object.fromEntries(names.map(k => [k, 'tinos-' + k + '.ttf']))});
   return fonts[0].chars;
 });
 
 const emojiReady = () => once('emoji', async () => {
   const font = await loadFont(EMOJI_FONT);
-  window.pdfMake.vfs['emoji.ttf'] = font.base64;
-  window.pdfMake.fonts.Emoji = {normal: 'emoji.ttf', bold: 'emoji.ttf', italics: 'emoji.ttf', bolditalics: 'emoji.ttf'};
+  window.pdfMake.addVirtualFileSystem({'emoji.ttf': font.base64});
+  window.pdfMake.addFonts({Emoji: {normal: 'emoji.ttf', bold: 'emoji.ttf', italics: 'emoji.ttf', bolditalics: 'emoji.ttf'}});
   return font.chars;
 });
 
@@ -768,6 +769,8 @@ function workKeywords(work) {  // "Fanworks" and every tag, like AO3's PDFs
   return unique(words).join(', ');
 }
 
+const mark = title => ({outline: true, outlineText: title});  // an entry in the PDF reader's bookmarks / navigation pane
+
 async function writePdf(work) {
   const mainChars = await pdfReady();
   const sections = [];
@@ -775,7 +778,7 @@ async function writePdf(work) {
   let f = new Flow();
   const top = [{text: work.title, bold: true}, {text: '\n'}];
   if (work.source) top.push({text: 'Posted originally on the '}, link('Archive of Our Own', 'https://archiveofourown.org/'), {text: ' at '}, link(work.source, work.source), {text: '.'});
-  f.add({text: top, alignment: 'center'}, {indent: 0});
+  f.add({text: top, alignment: 'center', ...mark(work.title)}, {indent: 0});
   for (const [label, runs] of tagBlock(work.root)) { f.space(PT); f.add({text: label, bold: true}, {indent: 0}); f.add({text: runs}, {indent: PT}); }
   sections.push(f.items);
 
@@ -797,7 +800,7 @@ async function writePdf(work) {
     if (multi) {
       let title = ch.title || 'Chapter ' + i;
       if (/^\d+\.\s*/.test(title)) title = 'Chapter ' + title.replace(/^(\d+)\.\s*/, '$1: ').replace(/: $/, '');
-      f.add({text: title, bold: true, fontSize: HEADINGS.h2}, {indent: 0});
+      f.add({text: title, bold: true, fontSize: HEADINGS.h2, ...mark(title)}, {indent: 0});
       f.space(PT);
       topNotes(f, 'Chapter ', ch.notes, 'chapter', end);
       f.space(PT);
@@ -810,6 +813,7 @@ async function writePdf(work) {
 
   f = new Flow();
   notesFlow(f, 'End Notes', work.notes.endnotes, 'endnotes');
+  if (f.items.length) Object.assign(f.items[0], mark('Afterword'));
   if (work.source) f.space(PT), f.add({text: [{text: 'Please '}, link('drop by the Archive and comment', work.source + '/comments/new'),
     {text: ' to let the creator know if you enjoyed their work!'}], alignment: 'center'}, {indent: 0});
   sections.push(f.items);
@@ -854,7 +858,7 @@ async function writePdf(work) {
     defaultStyle: {font: 'Tinos', fontSize: PT, lineHeight: 1},
     content,
   };
-  const blob = await new Promise((ok, fail) => { try { window.pdfMake.createPdf(doc).getBlob(ok); } catch (e) { fail(e); } });
+  const blob = await window.pdfMake.createPdf(doc).getBlob();
   const note = unshown.size ? `Some characters can't be shown in the PDF (like ${[...unshown].slice(0, 3).join(' ')}). The EPUB shows them.`
     : rtl ? 'Right-to-left text (like Hebrew or Arabic) may come out in the wrong order in the PDF. The EPUB gets it right.' : '';
   return [new Blob([blob], {type: 'application/pdf'}), note];
