@@ -44,6 +44,7 @@
   button { font: inherit; line-height: 1.2; color: var(--text); background: var(--bg); border: 1px solid var(--btn-border); border-radius: 3px; padding: .1em .6em; margin-left: .4em; cursor: pointer; transition: background-color .3s, color .3s; }
   button:hover { background: var(--btn-hover); }
   #log { list-style: none; padding: 0; font-size: .95em; }
+  #news { font-size: .9em; }
   #log li { margin: .3em 0; }
   .bad { color: var(--accent); }
   h2 { font-size: 1.1em; margin: 2em 0 .5em; }
@@ -562,7 +563,7 @@ async function loadFont([url, integrity]) {
   return {base64: btoa(bin), chars: fontChars(bytes.buffer)};
 }
 
-function fontChars(buf) {  // the set of characters a TrueType font has letters for
+function fontChars(buf) {  
   const v = new DataView(buf), chars = new Set();
   let cmap = 0;
   for (let i = 0, n = v.getUint16(4); i < n; i++) {
@@ -713,7 +714,7 @@ function flow(nodes, indent) {
   return f.items;
 }
 
-function tagBlock(root) {  // the tag list at the top of an AO3 download, with its links, as [label, runs]
+function tagBlock(root) {  
   const dl = tagList(root), out = [];
   let label = null;
   for (const n of dl ? dl.elements() : []) {
@@ -722,7 +723,7 @@ function tagBlock(root) {  // the tag list at the top of an AO3 download, with i
     if (n.tag !== 'dd' || !label) continue;
     let runs;
     const stats = n.find(m => m.tag === 'dl');
-    if (stats) {  // a saved web page: the stats are a list of their own
+    if (stats) {  
       const parts = [];
       let key = null;
       for (const m of stats.elements()) {
@@ -744,7 +745,7 @@ function tagBlock(root) {  // the tag list at the top of an AO3 download, with i
   return out;
 }
 
-function notesFlow(f, label, nodes, id) {  // a bold "Summary", "Notes"... and the text under it, indented and a bit smaller
+function notesFlow(f, label, nodes, id) { 
   if (!nodes.length) return;
   const ctx = {indent: 0, style: {}, id};
   f.space(PT);
@@ -763,7 +764,7 @@ function topNotes(f, prefix, notes, what, target) {  // summary and notes, or a 
   f.add({text: [{text: `See the end of the ${what} for `}, {text: more ? 'more notes' : 'notes', linkToDestination: target, color: BLUE, decoration: 'underline'}], fontSize: SMALL}, {indent: 0});
 }
 
-function workKeywords(work) {  // "Fanworks" and every tag, like AO3's PDFs
+function workKeywords(work) {  
   const words = ['Fanworks'];  // rating, fandoms, relationships, characters, additional tags, category, warnings
   for (const g of [0, 3, 4, 5, 6, 2, 1]) for (const [key, value] of work.tags) if (TAG_GROUPS[g].test(key)) words.push(...splitTags(value));
   return unique(words).join(', ');
@@ -881,7 +882,7 @@ async function deflate(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-function bytesLE(fields) {  // little-endian numbers of 2 or 4 bytes (a 12 means 12 zero bytes)
+function bytesLE(fields) { 
   const out = new Uint8Array(fields.reduce((n, [, size]) => n + size, 0));
   let at = 0;
   for (const [value, size] of fields) { for (let i = 0; i < size && i < 4; i++) out[at + i] = (value >>> (8 * i)) & 0xff; at += size; }
@@ -903,7 +904,7 @@ async function zip(entries) {
       try { stored = await deflate(data); method = 8; } catch (e) { stored = data; }
     }
     const crc = crc32(data);
-    // version, flags (UTF-8 names), method, time, date, crc, sizes, name length
+    
     const common = [[20, 2], [0x0800, 2], [method, 2], [time, 2], [date, 2], [crc, 4], [stored.length, 4], [data.length, 4], [nameBytes.length, 2]];
     parts.push(bytesLE([[0x04034b50, 4], ...common, [0, 2]]), nameBytes, stored);
     central.push(bytesLE([[0x02014b50, 4], [20, 2], ...common, [0, 12], [offset, 4]]), nameBytes);
