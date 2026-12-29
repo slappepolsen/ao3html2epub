@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Books test</title>
+<style>
+  body { font: 17px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; margin: 2em 5vw; }
+  li { margin: 1.2em 0; }
+</style>
+</head>
+<body>
+<h1>Books test</h1>
+<p>Tap each link. Which ones let you open the book in Books, and is the file name right?</p>
+<ol>
+  <li><a href="books-test.epub">A normal file on the website</a></li>
+  <li><a id="download">Made in the browser, as a download</a></li>
+  <li><a id="open">Made in the browser, opened directly</a></li>
+  <li><a id="named">Made in the browser, with the name in the link</a></li>
+</ol>
+<script>
+const bytes = Uint8Array.from(atob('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'), c => c.charCodeAt(0));
+const url = URL.createObjectURL(new File([bytes], 'Books test.epub', {type: 'application/epub+zip'}));
+const link = (id, href, name) => { const a = document.getElementById(id); a.href = href; if (name) a.download = name; };
+link('download', url, 'Books test.epub');
+link('open', url);
+link('named', url + '#/Books_test.epub', 'Books test.epub');  // Firefox on iPhone names a file after the end of its link
+</script>
+</body>
+</html>
